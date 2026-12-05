@@ -13,6 +13,10 @@ sys.path.insert(0, str(ROOT))
 _TMP = tempfile.mkdtemp(prefix="efimeries_test_")
 os.environ["SCHOOLAPPS_CONFIG"] = str(Path(_TMP) / "suite.json")
 import app  # noqa: E402
+import faulthandler  # noqa: E402
+
+# Αν κάτι κολλήσει (π.χ. στο CI), μετά από 5' τυπώνεται πού βρίσκεται κάθε νήμα και ο έλεγχος σταματά.
+faulthandler.dump_traceback_later(300, exit=True)
 
 
 class Holidays(unittest.TestCase):
