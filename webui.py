@@ -321,7 +321,16 @@ class WebUI:
         teachers = db.active_teachers()
         n, mins = c.execute("SELECT COUNT(*), COALESCE(SUM(minutes),0) FROM assignments").fetchone()
         sums = {r[0]: int(r[1]) for r in c.execute("SELECT teacher_id, COALESCE(SUM(minutes),0) FROM assignments GROUP BY teacher_id")}
-        credit = {k: int(round(v)) for k, v in app.fair_credit(teachers).items()}
+        mode = db.get_setting("mode", "daily")
+        # Η ισοκατανομή μετριέται όπως παράγεται: ημέρες (ανά ημέρα), βάρδιες (ανά βάρδια), λεπτά (ανά διάλειμμα).
+        if mode in ("daily", "shifts"):
+            unit = "days" if mode == "daily" else "shifts"
+            q = "COUNT(DISTINCT d)" if mode == "daily" else "COUNT(*)"
+            sums = {r[0]: int(r[1]) for r in c.execute(f"SELECT teacher_id, {q} FROM assignments GROUP BY teacher_id")}
+            credit = {k: round(v, 1) for k, v in app.fair_credit(teachers, unit).items()}
+        else:
+            unit = "minutes"
+            credit = {k: int(round(v)) for k, v in app.fair_credit(teachers).items()}
         vals = [sums.get(t.id, 0) + credit.get(t.id, 0) for t in teachers] or [0]
         sql = app.SCHEDULE_SQL + " WHERE a.d BETWEEN ? AND ? ORDER BY a.d, a.start_time, display_area"
         rows = [self._row_dict(r) for r in c.execute(sql, (today.isoformat(), (today + timedelta(days=21)).isoformat())).fetchall()]
@@ -342,7 +351,7 @@ class WebUI:
             "sibling": bool(self.mod.orologio_launcher()),
             "school": db.get_setting("school_name", "").strip() or "Σχολείο",
             "year": db.get_setting("school_year"),
-            "mode": db.get_setting("mode", "daily"),
+            "mode": mode, "fair_unit": unit,
             "version": self.mod.APP_VERSION, "arch": self.mod.APP_ARCH,
             "start": db.get_setting("start_date"), "end": db.get_setting("end_date"),
             "teachers": len(teachers), "assignments": n, "spread": max(vals) - min(vals),
@@ -355,7 +364,7 @@ class WebUI:
             "auto_update": self.app._update_state().get("auto", True) is not False,
             "can_undo": bool(app.__dict__.get("_undo_stack")),
             "recent": [{"path": f, "name": os.path.basename(f), "exists": self._exists(f)} for f in self.mod.recent_files()],
-            "fair": sorted(({"name": t.name, "minutes": sums.get(t.id, 0), "credit": credit.get(t.id, 0)} for t in teachers), key=lambda x: (-(x["minutes"] + x["credit"]), x["name"])),
+            "fair": sorted(({"name": t.name, "value": sums.get(t.id, 0), "credit": credit.get(t.id, 0)} for t in teachers), key=lambda x: (-(x["value"] + x["credit"]), x["name"])),
         }
 
     def api_schedule(self, p, b):

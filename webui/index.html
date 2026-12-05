@@ -203,6 +203,30 @@ h1{font-size:22px;font-weight:650}h2{font-weight:600}.nav a{font-size:13.5px}
 .empty.cta{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 18px}.empty.cta .ei{font-size:34px;line-height:1}.empty.cta b{color:var(--text);font-size:15px}
 /* Μεγαλύτερα γράμματα: κοινή ρύθμιση με το Ωρολόγιο */
 html.large .app{zoom:1.15;height:calc(100vh / 1.15);width:calc(100vw / 1.15)}html.large .mainc{height:calc(100vh / 1.15)}html.large .drawer{zoom:1.15}html.large body{overflow:hidden}
+/* μαυροπίνακας ισοκατανομής */
+.board{background:var(--side);color:#E7EEE9;border-color:transparent;box-shadow:inset 0 0 0 1px #ffffff14,var(--shadow);padding:20px 22px 18px}
+:root[data-theme=dark] .board{background:#1A2A25}
+.board h2{color:#fff;font-size:17px;margin-bottom:4px}.board .bsub{margin:0;color:#B9CBC2;font-size:13px;max-width:70ch}
+.board .fair .nm{color:#E7EEE9}
+.board .fair .tr{display:block;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
+.board .fair .tr:hover,.board .fair .tr:focus-visible{background:#ffffff12;outline:none}
+.board .fair .bar{--c:#E7EEE9;background:var(--c);opacity:.94;border-radius:3px}
+.board .fair .bar.hi{--c:#F2C230}.board .fair .bar.lo{--c:#9CC9E3}
+.board .fair .bar.seg{background:linear-gradient(90deg,var(--c) 0 calc(100% - 2px),transparent 0) 0 0/calc(100% / var(--n,1)) 100% repeat-x;border-radius:0}
+.board .fair .bar.cr{background:repeating-linear-gradient(45deg,var(--c) 0 2px,transparent 2px 6px);opacity:.7}
+.board .fair .val{color:#E7EEE9;font-weight:600;font-size:12.5px;top:3px}.board .fair .val small{margin-left:6px;font-weight:700}.dv.hi{color:#F2C230}.dv.lo{color:#9CC9E3}
+.board .fair .mean{border-left:2px dashed #F2C230;opacity:.85}.board .fair .ml{color:#F2C230;font-weight:600;top:-22px}
+.board .legend{color:#B9CBC2;margin-top:16px}.lg{border-radius:2px}.lg.ev{background:#E7EEE9}.lg.hi{background:#F2C230}.lg.lo{background:#9CC9E3}.lg.cr{background:repeating-linear-gradient(45deg,#E7EEE9 0 2px,transparent 2px 6px)}
+/* ετικέτες ομάδων χωρίς κεφαλαία */
+.nav .grp{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}.brand .app-n{text-transform:none;letter-spacing:.01em;font-size:12px}
+/* κοινά εικονίδια γραμμής */
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.16em;flex:none}
+.popmenu .ic.mi{width:16px;height:16px;margin-right:9px;vertical-align:-3px;opacity:.8}
+.ribbon .rb i .ic{width:22px;height:22px;vertical-align:0}
+.htile i{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;font-size:26px;line-height:1}.htile i .ic{width:25px;height:25px;vertical-align:0}
+.ribbon .rb i{color:var(--accent)}
+.htile i{background:var(--accent-soft);color:var(--accent)}.htile.main i{background:var(--side);color:var(--pencil)}
+.nav a .n .ic{width:13px;height:13px;vertical-align:0}
 </style>
 </head>
 <body>
@@ -219,6 +243,39 @@ html.large .app{zoom:1.15;height:calc(100vh / 1.15);width:calc(100vw / 1.15)}htm
 <aside class="drawer" id="drawer"><header><div><h2 id="dTitle"></h2><div class="m" id="dSub" style="color:var(--muted)"></div></div><button class="x" id="dClose" aria-label="Κλείσιμο">×</button></header><div class="body" id="dBody"></div><footer id="dFoot"></footer></aside>
 <script>
 "use strict";
+/* ---- Σουίτα «Σχολικές Εφαρμογές»: κοινά εικονίδια γραμμής (ίδια στο Ωρολόγιο και στις Εφημερίες) ----
+   Αντί για emoji (που αλλάζουν από υπολογιστή σε υπολογιστή και λείπουν στα Windows 10): σχέδια 24×24, πινελιά 1,75. */
+const SICON=(()=>{const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,R=(x,y,w,h,r=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`,p=d=>`<path d="${d}"/>`;
+ const cal=R(3,5,18,16)+p('M3 10h18M8 3v4M16 3v4'),file=p('M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6'),dl=p('M12 3v12M7 10l5 5 5-5M4 21h16'),
+  ppl=c(9,8,3.2)+p('M3 20c.6-3.5 3-5.5 6-5.5s5.4 2 6 5.5M16 5a3 3 0 010 6M18 14.5c1.8.7 2.9 2.4 3.2 5.5'),ref=p('M20 11a8 8 0 00-14.5-4.5L4 8M4 3v5h5M4 13a8 8 0 0014.5 4.5L20 16M20 21v-5h-5'),
+  srch=c(11,11,6.5)+p('M20 20l-4.3-4.3'),fold=p('M3 6.5V19h18V8.5h-9L10 6.5z');
+ const I={'🏠':p('M3 11l9-8 9 8M5 9.5V20h14V9.5M10 20v-6h4v6'),'💾':p('M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7'),'📂':fold,'📁':fold,'🗂':fold+p('M7 13h10'),
+  '📄':file,'📑':file,'📜':file,'📋':R(6,4,12,17)+p('M9 3h6v3H9zM9 11h6M9 15h4'),'↶':p('M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H12'),'↷':p('M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 000 11H12'),
+  '📅':cal,'🗓':cal,'📆':cal+p('M8 14h3v3H8z'),'🖨':p('M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z'),'🔄':ref,'↻':ref,'✨':p('M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'),
+  '⚙':c(12,12,3)+p('M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1')+c(12,12,6.5),
+  '🏫':p('M3 21h18M5 21V10l7-5 7 5v11M10 21v-5h4v5M12 8.5v3'),'👥':ppl,'👤':c(12,8,3.6)+p('M5 20.5c.8-4 3.6-6 7-6s6.2 2 7 6'),'🚫':c(12,12,9)+p('M5.6 5.6l12.8 12.8'),
+  '🔍':srch,'🔎':srch,'👁':p('M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z')+c(12,12,3),'🗑':p('M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6'),
+  '🔒':R(5,11,14,10)+p('M8 11V8a4 4 0 018 0v3'),'🔓':R(5,11,14,10)+p('M8 11V8a4 4 0 017.6-1.8'),'📥':dl,'⬇':dl,'⇡':p('M12 21V9M7 14l5-5 5 5M4 3h16'),
+  '🕘':c(12,12,9)+p('M12 7v5l3.5 2'),'⏱':c(12,13.5,7.5)+p('M12 10v3.5l2.5 1.5M9.5 2.5h5M19 6l1.5-1.5'),'⚖':p('M12 4v16M8 20h8M5 7h14M5 7l-3 6.5a3 3 0 006 0zM19 7l-3 6.5a3 3 0 006 0z'),
+  '🧩':R(4,4,7,7,1.5)+R(13,4,7,7,1.5)+R(4,13,7,7,1.5)+R(13,13,7,7,1.5),'🌇':p('M3 19h18M6.5 19a5.5 5.5 0 0111 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2'),
+  '🧮':R(5,3,14,18)+p('M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01'),'❓':c(12,12,9)+p('M9.5 9.3a2.6 2.6 0 015 .7c0 1.8-2.5 2.1-2.5 3.7M12 17h.01'),
+  '🧭':c(12,12,9)+p('M15.5 8.5l-2 5-5 2 2-5z'),'⌨':R(2,6,20,12)+p('M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10'),'ℹ':c(12,12,9)+p('M12 11v6M12 7.5h.01'),
+  '🚪':p('M6 21V3.5h12V21M3 21h18M14.5 12.5h.01'),'📏':p('M3.5 16.5L16.5 3.5l4 4-13 13zM7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2'),'🆕':c(12,12,9)+p('M12 8v8M8 12h8'),
+  '🛡':p('M12 3l8 3v6c0 5-3.5 8.2-8 9-4.5-.8-8-4-8-9V6z'),'🛟':c(12,12,9)+c(12,12,4)+p('M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6'),
+  '📍':p('M12 21s-7-6.4-7-12a7 7 0 0114 0c0 5.6-7 12-7 12z')+c(12,9,2.5),'🔁':p('M17 2.5l3 3-3 3M4 11.5v-2a4 4 0 014-4h12M7 21.5l-3-3 3-3M20 12.5v2a4 4 0 01-4 4H4'),
+  '📌':p('M9 3h6M10 3v6l-3 4h10l-3-4V3M12 13v8'),'⇄':p('M4 8h15l-3.5-3.5M20 16H5l3.5 3.5'),'📊':p('M4 20V11M10 20V4M16 20v-7M3 20.5h18'),
+  '🔗':p('M10 14a4 4 0 006 0l3-3a4.2 4.2 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4.2 4.2 0 006 6l1-1'),'✏':p('M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3'),
+  '🌐':c(12,12,9)+p('M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18'),'🎓':p('M2 9.5l10-5 10 5-10 5zM6 11.5v4.5c2.5 2.3 9.5 2.3 12 0v-4.5M22 9.5v5'),
+  '🔌':p('M9 2.5v5M15 2.5v5M6 7.5h12v3a6 6 0 01-12 0zM12 16.5v5'),'💽':c(12,12,9)+c(12,12,2.5),'📡':p('M5 19a10 10 0 010-14M19 5a10 10 0 010 14M8.5 15.5a5 5 0 010-7M15.5 8.5a5 5 0 010 7')+c(12,12,1.5),
+  '💡':p('M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.6 1 2.5h6c0-.9.3-1.8 1-2.5A6 6 0 0012 3z'),'☀':c(12,12,4)+p('M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'),
+  '🌙':p('M20 14.5A8.5 8.5 0 119.5 4a6.5 6.5 0 0010.5 10.5z'),'📖':p('M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5zM12 6v13.5'),'🤖':R(5,8,14,11,3)+p('M12 4v4M9.5 13h.01M14.5 13h.01M9 16.5h6'),
+  '⏻':p('M12 3v8M7 6.5a7 7 0 1010 0'),'🎒':p('M7 8a5 5 0 0110 0v12H7zM9 4.5V3h6v1.5M7 13h10')};
+ I['🏫']=I['🏫'];return I})();
+/* Εικονίδιο γραμμής για ένα emoji (ή το ίδιο το emoji αν δεν υπάρχει σχέδιο). */
+function sicon(e,cls){const k=String(e||'').replace(/️/g,''),d=SICON[k];return d?`<svg class="ic${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`:e;}
+/* Ετικέτα μενού: το αρχικό emoji γίνεται εικονίδιο γραμμής. Επιστρέφει HTML (το υπόλοιπο κείμενο περνά από esc). */
+function siconLabel(lab,escf){const m=String(lab).match(/^(\p{Extended_Pictographic}️?|[↶↷⇡⇄ℹ⌨⬇])\s*/u);if(!m||!SICON[m[1].replace(/️/g,'')])return escf(lab);return sicon(m[1],'mi')+escf(lab.slice(m[0].length));}
+const escH=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const TOKEN="__TOKEN__";
 const DAYS=["Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή"], D1=["Δ","Τ","Τ","Π","Π"];
 const MONTHS=["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
@@ -254,7 +311,7 @@ const GROUPS={settings:"Στήσιμο χρονιάς",generate:"Πρόγραμ�
 let S=null,cur="home";
 const nav=$("#nav");
 PAGES.filter(p=>p[0]!=="appsettings").forEach(([k,l],i)=>{if(GROUPS[k])nav.append(h("div",{class:"grp"},GROUPS[k]));
-  nav.append(h("a",{id:"n-"+k,href:"#"+k,html:`<span class="n">${k==="home"?"🏠":i}</span>`},l))});
+  nav.append(h("a",{id:"n-"+k,href:"#"+k,html:`<span class="n">${k==="home"?sicon("🏠"):i}</span>`},l))});
 $("#nSib").onclick=launchOrologio;
 async function launchOrologio(){await guard(async()=>{await api("/api/launch/orologio",{});toast("Ανοίγει το «Ωρολόγιο Σχολείου»…")})}
 function go(k){location.hash="#"+k}
@@ -266,7 +323,7 @@ async function route(){
   PAGES.forEach(p=>{const a=$("#n-"+p[0]);if(a)a.classList.toggle("on",p[0]===cur)});$("#nAppSet").style.color=cur==="appsettings"?"#f2c230":"";
   closeDrawer();
   const v=$("#view");v.replaceChildren(h("div",{class:"empty"},"Φόρτωση…"));
-  try{S=await api("/api/state");if(S.theme!==THEME){THEME=S.theme||"auto";applyTheme()}$("#bSchool").textContent=S.school;$("#bYear").textContent="Σχολικό έτος "+S.year;$("#bVer").textContent="v"+S.version+" · "+S.arch;$("#nSib").classList.add("hide");$("#suitesw").replaceChildren(...(S.sibling?[h("button",{onclick:launchOrologio,title:"Άνοιγμα του Ωρολογίου Σχολείου"},"📅 Ωρολόγιο"),h("button",{class:"cur","aria-current":"page",title:"Είστε στις Εφημερίες Εκπαιδευτικών"},"🛡 Εφημερίες")]:[]));if((S.scale||"normal")!==SCALE)applyScale(S.scale);renderMenubar();renderRibbon();
+  try{S=await api("/api/state");if(S.theme!==THEME){THEME=S.theme||"auto";applyTheme()}$("#bSchool").textContent=S.school;$("#bYear").textContent="Σχολικό έτος "+S.year;$("#bVer").textContent="v"+S.version+" · "+S.arch;$("#nSib").classList.add("hide");$("#suitesw").replaceChildren(...(S.sibling?[h("button",{onclick:launchOrologio,title:"Άνοιγμα του Ωρολογίου Σχολείου"},"📅 Ωρολόγιο"),h("button",{class:"cur","aria-current":"page",title:"Είστε στις Εφημερίες Εκπαιδευτικών"},"🛡️ Εφημερίες")]:[]));if((S.scale||"normal")!==SCALE)applyScale(S.scale);renderMenubar();renderRibbon();
     v.replaceChildren();if(S.update)v.append(updBanner());await PAGE[cur](v)}catch(e){v.replaceChildren(h("div",{class:"alert bad"},"⚠ "+e.message))}
 }
 /* ---------------- Μενού και γραμμή εργαλείων (όπως στο «Ωρολόγιο Σχολείου») ---------------- */
@@ -277,9 +334,9 @@ function MENUS(){const ok=!!S,rec=(ok&&S.recent||[]).filter(f=>f.exists).slice(0
    ["💾 Αποθήκευση","Ctrl+S",fileSave],["🗂 Αποθήκευση ως…","Ctrl+Shift+S",fileSaveAs],["-"],
    ["🛟 Αντίγραφα ασφαλείας…","",()=>goApp("backup")],["📁 Φάκελος δεδομένων…","",()=>goApp("storage")],["-"],
    ["🖨 Εκτύπωση τρέχουσας εβδομάδας","",()=>printRange(...weekRange(new Date()))],["🖨 Εκτύπωση τρέχοντος μήνα","Ctrl+P",()=>printRange(...monthRange(new Date()))],["🖨 Εκτυπώσεις και εξαγωγές…","",()=>go("reports")],["-"],
-   ["⏻ Έξοδος","",()=>{if(confirm("Να κλείσει η εφαρμογή;"))api("/api/quit",{}).then(()=>{document.body.innerHTML='<div style="padding:60px;text-align:center;font:16px system-ui">Η εφαρμογή έκλεισε.</div>'})}]]],
+   ["🚪 Έξοδος","",()=>{if(confirm("Να κλείσει η εφαρμογή;"))api("/api/quit",{}).then(()=>{document.body.innerHTML='<div style="padding:60px;text-align:center;font:16px system-ui">Η εφαρμογή έκλεισε.</div>'})}]]],
  ["Επεξεργασία",[["↶ Αναίρεση","Ctrl+Z",doUndo,ok&&!!S.can_undo],["-"],["👤 Νέος εκπαιδευτικός","",()=>{go("teachers");setTimeout(addTeacher,300)}],["🚫 Καταχώρηση απουσίας","",()=>go("absences")],["-"],["🔒 Κλείδωμα πραγματοποιημένων έως…","",lockUntil]]],
- ["Προβολή",[...PAGES.map(([k,l],i)=>[(cur===k?"✓":"")+"|"+(k==="home"||k==="appsettings"?"":i+". ")+PICON[k]+" "+l,"",()=>go(k)]),["-"],[(THEME==="light"?"✓":"")+"|☀ Φωτεινή εμφάνιση","",()=>setTheme("light").then(route)],[(THEME==="dark"?"✓":"")+"|🌙 Σκοτεινή εμφάνιση","",()=>setTheme("dark").then(route)],[(THEME==="auto"?"✓":"")+"|◐ Όπως τα Windows","",()=>setTheme("auto").then(route)],[(SCALE==="large"?"✓":"")+"|🔍 Μεγαλύτερα γράμματα","",()=>setScale(SCALE==="large"?"normal":"large")]]],
+ ["Προβολή",[...PAGES.map(([k,l],i)=>[(cur===k?"✓":"")+"|"+(k==="home"||k==="appsettings"?"":i+". ")+PICON[k]+" "+l,"",()=>go(k)]),["-"],[(THEME==="light"?"✓":"")+"|☀ Φωτεινή εμφάνιση","",()=>setTheme("light").then(route)],[(THEME==="dark"?"✓":"")+"|🌙 Σκοτεινή εμφάνιση","",()=>setTheme("dark").then(route)],[(THEME==="auto"?"✓":"")+"|◐ Όπως τα Windows","",()=>setTheme("auto").then(route)],["🔍 "+(SCALE==="large"?"Μικρότερα":"Μεγαλύτερα")+" γράμματα","",()=>setScale(SCALE==="large"?"normal":"large")]]],
  ["Πρόγραμμα",[["✨ Παραγωγή προγράμματος…","",()=>go("generate")],["📅 Πρόγραμμα","",()=>go("schedule")],["📆 Σήμερα","",goToday],["-"],["🔒 Κλείδωμα πραγματοποιημένων έως…","",lockUntil],["-"],["🖨 Εκτυπώσεις","",()=>go("reports")]]],
  ["Ρυθμίσεις",[...SCHOOL_TABS.map(([k,l])=>[STICON[k]+" "+l,"",()=>goSet(k)]),["-"],...APP_TABS.map(([k,l])=>[ATICON[k]+" "+l,"",()=>goApp(k)])]],
  ["Εργαλεία",[["🔄 Ενημέρωση από το Ωρολόγιο…","",()=>{ORO=true;goSet("timetable")}],["📥 Εισαγωγή ωρολογίου (aSc / Excel)","",()=>goSet("timetable")],
@@ -324,7 +381,7 @@ function closeMenu(){document.querySelectorAll(".popmenu").forEach(x=>x.remove()
 function openMenu(i){closeMenu();const M=MENUS(),items=M[i][1],btn=$(`[data-mb="${i}"]`),r=btn.getBoundingClientRect();MBO=i;btn.classList.add("open");
   const pm=h("div",{class:"popmenu",role:"menu"});pm.style.left=r.left+"px";pm.style.top=(r.bottom+1)+"px";
   items.forEach(it=>{if(it[0]==="-"){pm.append(h("hr"));return}let [lab,key,fn,en=true]=it,ck="";if(lab.includes("|"))[ck,lab]=lab.split("|");
-    pm.append(h("button",{disabled:!en,onclick:()=>{closeMenu();setTimeout(fn,0)}},h("span",{},h("span",{style:"display:inline-block;width:16px;color:var(--ok)"},ck),lab),key?h("kbd",{},key):""))});
+    pm.append(h("button",{disabled:!en,onclick:()=>{closeMenu();setTimeout(fn,0)}},h("span",{},h("span",{style:"display:inline-block;width:16px;color:var(--ok)"},ck),h("span",{html:siconLabel(lab,escH)})),key?h("kbd",{},key):""))});
   document.body.append(pm)}
 addEventListener("mousedown",e=>{if(MBO>=0&&!e.target.closest(".popmenu,#menubar"))closeMenu()},true);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&MBO>=0)closeMenu()});
@@ -337,7 +394,7 @@ function ribItems(){const M=MENUS(),f=(m,l)=>{const x=M.find(z=>z[0]===m);return
 function renderRibbon(){const r=$("#ribbon");r.classList.toggle("off",RIBOFF);if(RIBOFF){r.replaceChildren();return}
   const its=ribItems();while(its.length&&its[0][0]==="-")its.shift();
   r.replaceChildren(...its.map(it=>{if(it[0]==="-")return h("span",{class:"rsep"});const [lab,key,fn,en=true]=it,L=ribLabel(lab);
-    return h("button",{class:"rb"+(L.on?" on":""),disabled:!en,title:L.lab,onclick:()=>setTimeout(fn,0)},h("i",{"aria-hidden":"true"},L.ic),h("span",{},ribShort(L.lab)))}))}
+    return h("button",{class:"rb"+(L.on?" on":""),disabled:!en,title:L.lab,onclick:()=>setTimeout(fn,0)},h("i",{"aria-hidden":"true",html:sicon(L.ic)}),h("span",{},ribShort(L.lab)))}))}
 /* σύντομες ετικέτες στη γραμμή εργαλείων (ολόκληρο το όνομα φαίνεται στο title και στα μενού) */
 const RIB_SHORT=[["Εκτύπωση τρέχουσας εβδομάδας","Εβδομάδα"],["Εκτύπωση τρέχοντος μήνα","Μήνας"],["Ενημέρωση από το Ωρολόγιο","Από Ωρολόγιο"],["Καταχώρηση απουσίας","Απουσία"],["Παραγωγή προγράμματος","Παραγωγή"],["Ωρολόγιο Σχολείου","Ωρολόγιο ↗"],["Οδηγός χρήσης","Οδηγός"]];
 function ribShort(l){const x=RIB_SHORT.find(([a])=>l.startsWith(a));return x?x[1]:l}
@@ -378,7 +435,7 @@ PAGE.home=async v=>{
     if(O.available&&O.new)v.append(h("div",{class:"alert"},"📅 Νέο πρόγραμμα από το «Ωρολόγιο Σχολείου» ("+O.updated+"). Ενημερώστε τους εκπαιδευτικούς — η παραγωγή αλλάζει μόνο αν το επιλέξετε.",h("a",{onclick:()=>{ST.tab="timetable";ORO=true;go("settings")}},"Ενημέρωση →")));
     if(O.absences.length)v.append(h("div",{class:"alert"},"🗓 "+O.absences.length+(O.absences.length===1?" απουσία":" απουσίες")+" από τις Αναπληρώσεις του «Ωρολογίου Σχολείου» δεν έχουν περάσει ακόμη στις εφημερίες.",h("a",{onclick:()=>go("absences")},"Εισαγωγή →")))}catch(e){}
   if(!S.attention.length&&S.assignments>0)v.append(h("div",{class:"alert ok"},"✔ Όλα εντάξει: δεν υπάρχουν σημεία που χρειάζονται προσοχή."));
-  const tile=(ic,t,d,em,fn,main)=>h("button",{class:"htile"+(main?" main":""),onclick:fn},h("i",{"aria-hidden":"true"},ic),h("b",{},t),h("span",{},d),em?h("em",{},em):"");
+  const tile=(ic,t,d,em,fn,main)=>h("button",{class:"htile"+(main?" main":""),onclick:fn},h("i",{"aria-hidden":"true",html:sicon(ic)}),h("b",{},t),h("span",{},d),em?h("em",{},em):"");
   v.append(h("div",{class:"tiles"},
     tile("📅","Πρόγραμμα","Οι εφημερίες ανά ημέρα και εβδομάδα· αλλαγές με ένα κλικ.",S.assignments?S.assignments+" εφημερίες":"Δεν υπάρχει ακόμη",()=>go("schedule"),true),
     tile("🚫","Απουσίες","Καταχώρηση απουσίας με αυτόματους αντικαταστάτες.",null,()=>go("absences")),
@@ -388,7 +445,7 @@ PAGE.home=async v=>{
     S.sibling?tile("🗓","Ωρολόγιο Σχολείου","Άνοιγμα της άλλης εφαρμογής της σουίτας.","↗",launchOrologio):null));
   v.append(h("div",{class:"grid g4",style:"margin-bottom:16px"},
     stat(S.teachers,"εκπαιδευτικοί στον κύκλο"),stat(S.assignments,"εφημερίες στο πρόγραμμα"),stat(MODES[S.mode]||S.mode,"τρόπος εφημερίας"),
-    stat(hm(S.spread),"διαφορά φόρτου (μεγαλύτερο – μικρότερο)")));
+    stat(fu(S.spread),"διαφορά μεγαλύτερου – μικρότερου φόρτου")));
   if(S.fair&&S.fair.length)v.append(fairCard());
   const g=h("div",{class:"grid g2"});
   const c1=h("div",{class:"card"},h("h2",{},"Σήμερα"));
@@ -405,21 +462,28 @@ PAGE.home=async v=>{
     S.can_undo?h("button",{class:"btn",onclick:doUndo},"↶ Αναίρεση τελευταίας αλλαγής"):null)))
 };
 const hm=m=>{m=Math.round(m);const hh=Math.floor(m/60),mm=m%60;return hh?(hh+" ώρ."+(mm?" "+mm+"΄":"")):mm+"΄"};
+/* Ισοκατανομή σε «μαυροπίνακα». Μονάδα όπως παράγεται το πρόγραμμα: ημέρες, βάρδιες ή χρόνος.
+   Σε ημέρες/βάρδιες κάθε κουτάκι-κιμωλία είναι μία εφημερία, ώστε να μετριούνται με το μάτι. */
+const FU={days:["ημέρα","ημέρες","Ημέρες εφημερίας"],shifts:["βάρδια","βάρδιες","Βάρδιες"],minutes:["","","Χρόνος εφημερίας"]};
+const num=v=>(Math.round(v*10)/10).toLocaleString("el-GR");
+function fu(v,unit){unit=unit||S.fair_unit||"minutes";if(unit==="minutes")return hm(v);const r=Math.round(v*10)/10;return num(r)+" "+(r===1?FU[unit][0]:FU[unit][1])}
 function fairCard(){
-  const D=S.fair,tot=x=>x.minutes+(x.credit||0),top=Math.max(...D.map(tot),1),mean=D.reduce((a,x)=>a+tot(x),0)/D.length,scale=Math.max(top,mean)*1.25;
-  const card=h("div",{class:"card",style:"margin-bottom:16px"},h("h2",{},"Ισοκατανομή φόρτου"),
-    h("p",{class:"m",style:"color:var(--muted);margin-top:-4px"},"Συνολικός χρόνος εφημερίας κάθε εκπαιδευτικού στο σχολικό έτος. Πατήστε μια μπάρα για να δείτε το πρόγραμμά του."));
-  if(top<=1){card.append(emptyCTA("✨","Δεν υπάρχει ακόμη πρόγραμμα εφημεριών","Η ισοκατανομή φαίνεται εδώ μόλις δημιουργηθεί το πρόγραμμα.",h("button",{class:"btn pri",onclick:()=>go("generate")},"✨ Παραγωγή προγράμματος")));return card}
-  const g=h("div",{class:"fair",style:"margin-top:26px"});
-  D.forEach((x,i)=>{const cr=x.credit||0,pct=100*tot(x)/scale,pr=100*x.minutes/scale,d=tot(x)-mean,cls=Math.abs(d)<=0.1*mean?"":(d>0?"hi":"lo");
-    const tr=h("div",{class:"tr",title:x.name+": "+hm(x.minutes)+(cr?" + "+hm(cr)+" μέσος όρος για ημέρες χωρίς αναπλήρωση":"")+" ("+(d>=0?"+":"−")+hm(Math.abs(d))+" από τον μέσο όρο)",onclick:()=>{SV.teacher=x.name;go("schedule")}},
-      h("div",{class:"bar "+cls,style:"width:"+pr+"%"}),cr?h("div",{class:"bar cr "+cls,style:"left:"+pr+"%;width:"+(pct-pr)+"%"}):null,h("span",{class:"val",style:"left:calc("+pct+"% + 6px)"},hm(tot(x))));
-    if(i===0)tr.append(h("div",{class:"mean",style:"left:"+(100*mean/scale)+"%"},h("span",{class:"ml"},"μέσος όρος "+hm(mean))));
-    else tr.append(h("div",{class:"mean",style:"left:"+(100*mean/scale)+"%"}));
-    g.append(h("div",{class:"nm",title:x.name},x.name,h("i",{class:"sw",style:"background:"+tc(x.name)+";margin:0 0 0 7px"})),tr)});
-  card.append(g,h("div",{class:"legend"},h("span",{},h("i",{style:"background:var(--accent)"}),"κοντά στον μέσο όρο (±10%)"),
-    h("span",{},h("i",{style:"background:#d98a1c"}),"πάνω από τον μέσο όρο"),h("span",{},h("i",{style:"background:#7cb7d8"}),"κάτω από τον μέσο όρο"),
-    D.some(x=>x.credit)?h("span",{},h("i",{style:"background:repeating-linear-gradient(45deg,var(--muted) 0 3px,transparent 3px 7px)"}),"μέσος όρος για ημέρες χωρίς αναπλήρωση (μακροχρόνια άδεια, πριν/μετά την παρουσία στο σχολείο)"):null));
+  const D=S.fair,U=S.fair_unit||"minutes",cnt=U!=="minutes",tot=x=>x.value+(x.credit||0),top=Math.max(...D.map(tot),0),mean=D.reduce((a,x)=>a+tot(x),0)/D.length,scale=Math.max(top,mean,1)*1.16;
+  const tol=cnt?1:0.1*mean,seg=cnt&&top<=80;
+  const card=h("section",{class:"card board",style:"margin-bottom:16px","aria-label":"Ισοκατανομή"},h("h2",{},"Ισοκατανομή"),
+    h("p",{class:"bsub"},(cnt?FU[U][2]+" κάθε εκπαιδευτικού στο σχολικό έτος"+(seg?"· κάθε κουτάκι είναι μία "+FU[U][0]+".":"."):"Συνολικός χρόνος εφημερίας κάθε εκπαιδευτικού στο σχολικό έτος.")+" Πατήστε ένα όνομα για το πρόγραμμά του."));
+  if(top<1){card.classList.remove("board");card.append(emptyCTA("✨","Δεν υπάρχει ακόμη πρόγραμμα εφημεριών","Η ισοκατανομή φαίνεται εδώ μόλις δημιουργηθεί το πρόγραμμα.",h("button",{class:"btn pri",onclick:()=>go("generate")},"✨ Παραγωγή προγράμματος")));return card}
+  const g=h("div",{class:"fair",style:"margin-top:30px"}),mx=100*mean/scale;
+  D.forEach((x,i)=>{const cr=x.credit||0,pct=100*tot(x)/scale,pr=100*x.value/scale,d=tot(x)-mean,cls=Math.abs(d)<=tol+1e-9?"":(d>0?"hi":"lo");
+    const dev=Math.abs(d)<0.05?"":(d>0?"+":"−")+(cnt?num(Math.abs(d)):hm(Math.abs(d)));
+    const tr=h("button",{class:"tr",title:x.name+": "+fu(x.value)+(cr?" + "+fu(cr)+" μέσος όρος για ημέρες χωρίς αναπλήρωση":"")+(dev?" ("+dev+" από τον μέσο όρο)":""),onclick:()=>{SV.teacher=x.name;go("schedule")}},
+      h("div",{class:"bar "+cls+(seg?" seg":""),style:"width:"+pr+"%"+(seg&&x.value?";--n:"+x.value:"")}),cr?h("div",{class:"bar cr "+cls,style:"left:"+pr+"%;width:"+(pct-pr)+"%"}):null,
+      h("span",{class:"val",style:"left:calc("+pct+"% + 8px)"},cnt?num(tot(x)):hm(tot(x)),dev&&cls?h("small",{class:"dv "+cls},dev):null),
+      h("div",{class:"mean",style:"left:"+mx+"%"},i===0?h("span",{class:"ml"},"μέσος όρος "+fu(mean)):null));
+    g.append(h("div",{class:"nm",title:x.name},x.name,h("i",{class:"sw",style:"background:"+tc(x.name)+";margin:0 0 0 8px"})),tr)});
+  card.append(g,h("div",{class:"legend"},h("span",{},h("i",{class:"lg ev"}),cnt?"ίσο με τον μέσο όρο (±1)":"κοντά στον μέσο όρο (±10%)"),
+    h("span",{},h("i",{class:"lg hi"}),"πάνω από τον μέσο όρο"),h("span",{},h("i",{class:"lg lo"}),"κάτω από τον μέσο όρο"),
+    D.some(x=>x.credit)?h("span",{},h("i",{class:"lg cr"}),"μέσος όρος για ημέρες χωρίς αναπλήρωση (μακροχρόνια άδεια, πριν/μετά την παρουσία στο σχολείο)"):null));
   return card}
 const tc=n=>(S&&S.colors&&S.colors[n])||"#C0C4CF",
   fg=bg=>{const x=(bg||"#ffffff").replace("#","");const [r,g,b]=[0,2,4].map(i=>{const c=parseInt(x.substr(i,2),16)/255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4});return (0.2126*r+0.7152*g+0.0722*b)>0.2?"#1E2A32":"#ffffff"},sw=n=>h("i",{class:"sw",style:"background:"+tc(n),"aria-hidden":"true"});
