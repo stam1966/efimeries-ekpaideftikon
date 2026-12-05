@@ -15,6 +15,9 @@ os.environ["SCHOOLAPPS_CONFIG"] = str(Path(_TMP) / "suite.json")
 import app  # noqa: E402
 import faulthandler  # noqa: E402
 
+# Κανένα παράθυρο Windows στους ελέγχους: τα μηνύματα μαζεύονται και οι ερωτήσεις απαντώνται «Ναι».
+app.messagebox.collector = []
+
 # Αν κάτι κολλήσει (π.χ. στο CI), μετά από 5' τυπώνεται πού βρίσκεται κάθε νήμα και ο έλεγχος σταματά.
 faulthandler.dump_traceback_later(300, exit=True)
 
