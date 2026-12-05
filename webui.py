@@ -348,7 +348,9 @@ class WebUI:
             "teachers": len(teachers), "assignments": n, "spread": max(vals) - min(vals),
             "today": today.isoformat(), "upcoming": rows, "attention": attention,
             "data_dir": str(self.mod.STORAGE_ROOT),
-            "theme": db.get_setting("ui_theme", "auto"),
+            "theme": self.mod.suite_theme() or db.get_setting("ui_theme", "light") or "light",
+            "scale": self.mod.suite_pref("scale", self.mod.SCALES) or "normal",
+            "colors": self.mod.teacher_colors([r[0] for r in c.execute("SELECT name FROM teachers")]),
             "update": self.update_info(),
             "auto_update": self.app._update_state().get("auto", True) is not False,
             "can_undo": bool(app.__dict__.get("_undo_stack")),
@@ -359,7 +361,14 @@ class WebUI:
     def api_schedule(self, p, b):
         a, z = self._d(p.get("from", "")), self._d(p.get("to", ""))
         sql = self.app.SCHEDULE_SQL + " WHERE a.d BETWEEN ? AND ? ORDER BY a.d, a.start_time, display_area"
-        return {"rows": [self._row_dict(r) for r in self.db.conn.execute(sql, (a.isoformat(), z.isoformat())).fetchall()]}
+        off = {}
+        try:   # ημέρες χωρίς εφημερία (αργίες, διακοπές) για να φαίνονται στο πρόγραμμα με το όνομά τους
+            for ds, ex in self.db.exception_dates().items():
+                if a.isoformat() <= ds <= z.isoformat() and self.app.is_no_duty_exception(ex):
+                    off[ds] = ex["label"] or "Χωρίς εφημερία"
+        except Exception:  # noqa: BLE001
+            pass
+        return {"rows": [self._row_dict(r) for r in self.db.conn.execute(sql, (a.isoformat(), z.isoformat())).fetchall()], "off": off}
 
     def api_candidates(self, p, b):
         app = self.app
@@ -777,12 +786,25 @@ class WebUI:
         school = esc(self.db.get_setting("school_name", "").strip() or "Σχολείο")
         period = f"{fmt(a.isoformat())} – {fmt(z.isoformat())}"
         names = {t.id: t.name for t in self.db.teachers()}
+        year = esc(self.db.get_setting("school_year", "").strip())
+        today = fmt(date.today().isoformat())
+
+        # Ίδια μορφή με τις εκτυπώσεις του «Ωρολογίου Σχολείου»: κεφαλίδα σχολείου/έτους, ταινία τίτλου, υποσέλιδο.
+        def top(title: str, sub: str = "") -> str:
+            return (f"<div class='head'><span>{school}</span><span>{'Σχολικό Έτος ' + year if year else ''}</span></div>"
+                    f"<div class='band'>{title}</div>" + (f"<p class='sub'>{sub}</p>" if sub else ""))
+        sign = "<div class='sign'><div>Ο/Η Διευθυντής/ντρια</div><div class='ln'></div></div>"
+        foot = f"<div class='foot'>Εφημερίες Εκπαιδευτικών · {today}</div>"
         out = [f"<!doctype html><meta charset='utf-8'><title>Εφημερίες {period}</title>",
                "<style>body{font:13px 'Segoe UI',Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0}h2{font-size:15px;margin:2px 0}p{margin:2px 0 14px;color:#444}"
                "table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 8px;text-align:left}th{background:#eee}"
                ".sheet{page-break-after:always;margin-bottom:30px}.sheet:last-of-type{page-break-after:auto}.tot{margin-top:10px;font-weight:600}"
-               "@media print{.np{display:none}body{margin:8mm}.sheet{margin-bottom:0}}</style>",
-               "<button class='np' onclick='print()' style='float:right;padding:6px 14px'>Εκτύπωση</button>"]
+               ".head{display:flex;justify-content:space-between;gap:12px;background:#1F3A5F;color:#fff;padding:6px 12px;font-size:16px;font-weight:700;border:1px solid #3A3F47}"
+               ".band{background:#3E7D6E;color:#fff;text-align:center;font-size:18px;font-weight:700;padding:5px;margin:7px 0 8px;border:1px solid #3A3F47}"
+               "@media screen{body{padding-top:34px}}p.sub{text-align:center;color:#333;margin:-2px 0 10px}.foot{text-align:right;font-size:11px;color:#667;margin-top:8px}"
+               ".sign{margin:26px 0 0 auto;width:250px;text-align:center;page-break-inside:avoid}.sign .ln{border-bottom:1px dotted #555;height:54px}"
+               "@media print{.np{display:none}body{margin:8mm}.sheet{margin-bottom:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style>",
+               "<button class='np' onclick='print()' style='position:fixed;top:10px;right:12px;padding:6px 14px;z-index:9'>Εκτύπωση</button>"]
 
         def table(rows, show_teacher: bool) -> str:
             h = "<table><tr><th>Ημερομηνία</th><th>Ημέρα</th><th>Ζώνη</th><th>Τομέας</th>" + ("<th>Εκπαιδευτικός</th>" if show_teacher else "") + "<th></th></tr>"
@@ -797,26 +819,25 @@ class WebUI:
             out[1] = out[1].replace("</style>", ".tt td,.tt th{padding:4px 6px}.tt th{text-align:center;font-size:12px}.tt td.c{text-align:center}.tt th.d,.tt td.d{width:34px;color:#333}"
                                     ".tt tr.sum td{font-weight:700;background:#f4f4f4}.note{font-size:11px;color:#555;margin-top:8px}.warn{font-size:12px;background:#fff6e0;border:1px solid #e8c873;padding:6px 10px;border-radius:6px}"
                                     "@media print{@page{size:A4 landscape;margin:10mm}}</style>")
-            out.append(f"<h1>{school}</h1><p style='font-size:15px;color:#111'><b>Σύνολα εφημεριών ανά εκπαιδευτικό</b> · σχολικό έτος "
-                       f"{esc(self.db.get_setting('school_year', ''))} · έως σήμερα {fmt(date.today().isoformat())}</p>")
-            out.append(self._totals_html(a, z, esc, fmt))
+            out.append(top("Σύνολα εφημεριών ανά εκπαιδευτικό", f"έως σήμερα {today}"))
+            out.append(self._totals_html(a, z, esc, fmt) + sign + foot)
         elif who == "all" and p.get("fmt", "grid") == "grid":
             weeks = self._grid_weeks(a, z)
             out[1] = out[1].replace("</style>", ".wk{page-break-inside:avoid;margin-bottom:14px}.wk table{table-layout:fixed}.wk th{text-align:center;background:#d9d9d9}.wk td{text-align:center;height:24px}"
                                     ".done{page-break-inside:avoid;margin-top:16px}.done h3{font-size:14px;margin:0 0 6px}.done .cols{display:flex;gap:14px;align-items:flex-start}.done table{width:auto;flex:1}.done td.c,.done th.c{text-align:center;width:22%}"
                                     ".wk td.l{text-align:left;font-weight:700;width:13%}.wk td.n{background:#fff2cc;font-style:italic;color:#7a5a00;font-size:11px}.wk th.e{background:#fff}"
                                     "@media print{@page{size:A4 landscape;margin:8mm}.wk{margin-bottom:10px}}</style>")
-            out.append(f"<h1>{school}</h1><p style='font-size:15px;color:#111'><b>Πρόγραμμα Εφημεριών από {fmt(a.isoformat())} έως {fmt(z.isoformat())}</b></p>")
+            out.append(top(f"Πρόγραμμα Εφημεριών {fmt(a.isoformat())} – {fmt(z.isoformat())}"))
             for wk in weeks:
                 t = "<div class='wk'><table><tr><th class='e'></th>" + "".join(f"<th>{esc(d)}</th>" for d in wk["dates"]) + "</tr>"
                 t += "<tr><th class='e'></th>" + "".join(f"<th>{esc(d)}</th>" for d in wk["days"]) + "</tr>"
                 for lab, vals, flags in wk["rows"]:
                     t += f"<tr><td class='l'>{esc(lab)}</td>" + "".join(f"<td{' class=n' if f else ''}>{esc(v)}</td>" for v, f in zip(vals, flags)) + "</tr>"
                 out.append(t + "</table></div>")
-            out.append(self._done_table(a, z, esc, fmt))
+            out.append(self._done_table(a, z, esc, fmt) + sign + foot)
         elif who == "all":
             rows = self._duty_rows(a, z)
-            out.append(f"<h1>{school}</h1><p>Εφημερίες {period}</p>" + table(rows, True))
+            out.append(top(f"Εφημερίες {period}") + table(rows, True))
             tot: Dict[str, int] = {}
             for r in rows:
                 if int(r["locked"] or 0):
@@ -824,6 +845,7 @@ class WebUI:
             if tot:
                 out.append("<h3>Πραγματοποιηθείσες εφημερίες (σύνολο ανά εκπαιδευτικό)</h3><table><tr><th>Εκπαιδευτικός</th><th>Σύνολο</th></tr>"
                            + "".join(f"<tr><td>{esc(k)}</td><td>{tot[k]}</td></tr>" for k in sorted(tot)) + "</table>")
+            out.append(sign + foot)
         else:
             ids = self._who_ids(who)
             sheets = 0
@@ -833,9 +855,9 @@ class WebUI:
                     continue
                 done = sum(1 for r in rows if int(r["locked"] or 0))
                 days = len({r["d"] for r in rows})
-                out.append(f"<div class='sheet'><h1>{school}</h1><h2>{esc(names.get(tid, ''))}</h2><p>Πρόγραμμα εφημεριών {period}</p>"
+                out.append(f"<div class='sheet'>{top(esc(names.get(tid, '')), 'Πρόγραμμα εφημεριών ' + period)}"
                            + (table(rows, False) if rows else "<p>Δεν υπάρχουν εφημερίες στο διάστημα.</p>")
-                           + f"<div class='tot'>Σύνολο: {len(rows)} εφημερίες σε {days} ημέρες · πραγματοποιημένες: {done}</div><p style='font-size:11px;margin-top:6px'>✔ = πραγματοποιημένη</p></div>")
+                           + f"<div class='tot'>Σύνολο: {len(rows)} εφημερίες σε {days} ημέρες · πραγματοποιημένες: {done}</div><p style='font-size:11px;margin-top:6px'>✔ = πραγματοποιημένη</p>{foot}</div>")
                 sheets += 1
             if not sheets:
                 out.append("<p>Δεν βρέθηκαν εφημερίες στο διάστημα.</p>")
@@ -1155,6 +1177,12 @@ class WebUI:
             raise ApiError("Υπάρχει ήδη εγγραφή που ξεκινά την ίδια ημερομηνία" if "UNIQUE" in str(e) else str(e))
         app.refresh_all()
         return {"ok": True}
+
+    def api_exceptions_holidays(self, p, b):
+        """Προσθέτει τις αργίες του σχολικού έτους (ΠΔ 79/2017) που λείπουν· όσες επικαλύπτονται με υπάρχουσες παραλείπονται."""
+        added, skipped = self.db.add_school_holidays()
+        self.app.refresh_all()
+        return {"ok": True, "added": added, "skipped": skipped}
 
     def api_exception_delete(self, p, b):
         c = self.db.conn
@@ -1819,9 +1847,14 @@ class WebUI:
     # ---------------------------------------------------------------- λοιπά
     def api_setting(self, p, b):
         key = b.get("key")
+        val = str(b.get("value") or "")
+        if key == "ui_scale":
+            self.mod.set_suite_pref("scale", val, self.mod.SCALES)
+            return {"ok": True}
         if key not in ("ui_theme",):
             raise ApiError("Μη επιτρεπτή ρύθμιση")
-        self.db.set_setting(key, str(b.get("value") or ""))
+        self.db.set_setting(key, val)
+        self.mod.set_suite_theme(val)
         return {"ok": True}
 
     def api_quit(self, p, b):

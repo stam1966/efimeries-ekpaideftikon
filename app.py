@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 APP_TITLE = "Εφημερίες Εκπαιδευτικών"
-APP_VERSION = "0.75.3"
+APP_VERSION = "0.76.0"
 UPDATE_REPO = "stam1966/efimeries-ekpaideftikon"  # αποθετήριο GitHub από όπου ελέγχονται οι νέες εκδόσεις
 
 # Όρια εργασίας του εβδομαδιαίου σχεδιασμού (προστατεύουν από πολύ αργούς υπολογισμούς σε μεγάλα σχολεία).
@@ -235,6 +235,70 @@ def suite_machine() -> dict:
         return d if isinstance(d, dict) else {}
     except Exception:
         return {}
+
+
+THEMES = ("light", "dark", "auto")
+SCALES = ("normal", "large")
+# Κοινή παλέτα εκπαιδευτικών με το «Ωρολόγιο Σχολείου» (ίδια με το teacherColor() εκεί).
+PALETTE = ("#A8D5F5", "#F8C59E", "#B8DFA4", "#D0B9EE", "#F5AEBC", "#9CDDD2", "#E8D58D", "#B5C0F0",
+           "#D5B79B", "#A7D6BE", "#E7B6DE", "#B8DCE6", "#D6DCA2", "#E9B5A7", "#C0C4CF", "#E3C99F")
+
+
+def suite_pref(key: str, allowed: Tuple[str, ...]) -> str:
+    """Προτίμηση εμφάνισης κοινή για Ωρολόγιο και Εφημερίες σε αυτόν τον υπολογιστή ('' αν δεν έχει οριστεί)."""
+    v = str(suite_machine().get(key) or "")
+    return v if v in allowed else ""
+
+
+def set_suite_pref(key: str, value: str, allowed: Tuple[str, ...]) -> None:
+    if value not in allowed:
+        return
+    p = suite_config_path()
+    try:
+        d = json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
+        d = d if isinstance(d, dict) else {}
+    except Exception:
+        return                      # δεν πειράζουμε αρχείο που δεν διαβάζεται
+    d[key] = value
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, p)
+    except OSError:
+        LOG.exception("Αποθήκευση εμφάνισης")
+
+
+def suite_theme() -> str:
+    """Εμφάνιση (φωτεινή/σκοτεινή/αυτόματη), κοινή για Ωρολόγιο και Εφημερίες."""
+    return suite_pref("theme", THEMES)
+
+
+def set_suite_theme(value: str) -> None:
+    set_suite_pref("theme", value, THEMES)
+
+
+def _name_key(name: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFD", str(name or "")).casefold()
+    return " ".join("".join(ch for ch in s if not unicodedata.combining(ch)).split())
+
+
+def teacher_colors(names: List[str]) -> Dict[str, str]:
+    """Χρώμα κάθε εκπαιδευτικού: όπως στο «Ωρολόγιο Σχολείου» αν υπάρχει εκεί (με το ίδιο όνομα,
+    χωρίς τόνους/κεφαλαία), αλλιώς σταθερό χρώμα της ίδιας παλέτας από το όνομα."""
+    oro: Dict[str, str] = {}
+    d = _read_common("orologio.json") or {}
+    if d.get("format") == "orologio-snapshot":
+        for t in d.get("teachers", []):
+            c = str(t.get("color") or "")
+            if re.fullmatch(r"#[0-9A-Fa-f]{6}", c):
+                oro[_name_key(t.get("name", ""))] = c.upper()
+    out = {}
+    for n in names:
+        k = _name_key(n)
+        out[n] = oro.get(k) or PALETTE[sum(ord(ch) * (i + 1) for i, ch in enumerate(k)) % len(PALETTE)]
+    return out
 
 
 def suite_root() -> Optional[Path]:
@@ -554,6 +618,41 @@ def ui_date(value) -> str:
         return str(value or "")
 
 
+def orthodox_easter(year: int) -> date:
+    """Ορθόδοξο Πάσχα (αλγόριθμος Meeus για το Ιουλιανό ημερολόγιο + 13 ημέρες, ισχύει 1900–2099)."""
+    a, b, c = year % 4, year % 7, year % 19
+    d = (19 * c + 15) % 30
+    e = (2 * a + 4 * b - d + 34) % 7
+    month = (d + e + 114) // 31
+    day = (d + e + 114) % 31 + 1
+    return date(year, month, day) + timedelta(days=13)
+
+
+def school_holidays(start_year: int) -> List[Tuple[date, date, str]]:
+    """Ημέρες που τα σχολεία είναι κλειστά (ΠΔ 79/2017 άρθρο 3, όπως ισχύει) για το σχολικό έτος start_year–start_year+1.
+    Η εορτή του Πολιούχου και η τοπική εθνική εορτή διαφέρουν ανά σχολείο και προστίθενται χειροκίνητα."""
+    y0, y1 = start_year, start_year + 1
+    E = orthodox_easter(y1)
+    out = [
+        (date(y0, 10, 28), date(y0, 10, 28), "28η Οκτωβρίου (εθνική εορτή)"),
+        (date(y0, 12, 24), date(y1, 1, 7), "Διακοπές Χριστουγέννων"),
+        (E - timedelta(days=48), E - timedelta(days=48), "Καθαρά Δευτέρα"),
+        (date(y1, 3, 25), date(y1, 3, 25), "25η Μαρτίου (εθνική εορτή)"),
+        (E - timedelta(days=6), E + timedelta(days=5), "Διακοπές Πάσχα"),
+        (date(y1, 5, 1), date(y1, 5, 1), "Πρωτομαγιά"),
+        (E + timedelta(days=50), E + timedelta(days=50), "Αγίου Πνεύματος"),
+    ]
+    easter = (E - timedelta(days=6), E + timedelta(days=5))
+    res = []
+    for a, z, label in out:
+        if a == z and a.weekday() >= 5:
+            continue                                   # Σαββατοκύριακο: δεν χρειάζεται εγγραφή
+        if a == z and easter[0] <= a <= easter[1]:
+            continue                                   # π.χ. Πρωτομαγιά μέσα στις διακοπές του Πάσχα
+        res.append((a, z, label))
+    return sorted(res)
+
+
 def minutes_between(start: str, end: str) -> int:
     t1 = datetime.strptime(start, "%H:%M")
     t2 = datetime.strptime(end, "%H:%M")
@@ -794,7 +893,7 @@ class DB:
             "start_date": f"{start_year}-09-11",
             "end_date": f"{start_year + 1}-06-15",
             "mode": "daily",
-            "school_name": "22ο Δημοτικό Σχολείο Λαμίας – Ροδίτσας",
+            "school_name": "",
             "school_phone": "",
             "school_email": "",
             "print_size": "normal",
@@ -809,8 +908,8 @@ class DB:
             self.conn.executemany(
                 "INSERT INTO areas(name,description,active,sort_order) VALUES(?,?,1,?)",
                 [
-                    ("Ανατολικά (Α)", "Γήπεδο χάντμπολ, χώρος πρωινής προσευχής, χώρος γκαζόν, διάδρομος εισόδου.", 1),
-                    ("Νότια (Ν)", "Γήπεδα μπάσκετ, βόλεϊ, υπόστεγο, βρύσες.", 2),
+                    ("Αυλή Α", "", 1),
+                    ("Αυλή Β", "", 2),
                 ],
             )
         interval_count = self.conn.execute("SELECT COUNT(*) FROM duty_intervals").fetchone()[0]
@@ -831,7 +930,45 @@ class DB:
                 "INSERT INTO shifts(name,active,sort_order,has_reserve) VALUES(?,?,?,?)",
                 [("1η βάρδια",1,1,1),("2η βάρδια",1,2,1)],
             )
+        n_assign = self.conn.execute("SELECT COUNT(*) FROM assignments").fetchone()[0]
+        # Αργίες του σχολικού έτους (ΠΔ 79/2017): μπαίνουν αυτόματα μία φορά, σε νέο έτος χωρίς πρόγραμμα και ειδικές ημέρες.
+        if self.conn.execute("SELECT 1 FROM settings WHERE key='holidays_seeded'").fetchone() is None:
+            if not n_assign and not self.conn.execute("SELECT COUNT(*) FROM exceptions").fetchone()[0]:
+                self.add_school_holidays(commit=False)
+            self.conn.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('holidays_seeded','1')")
         self.conn.commit()
+
+    def add_school_holidays(self, commit: bool = True) -> Tuple[List[str], List[str]]:
+        """Προσθέτει ως «Χωρίς εφημερία» τις αργίες του σχολικού έτους που λείπουν. Δεν αγγίζει υπάρχουσες εγγραφές:
+        όσες επικαλύπτονται με κάποια υπάρχουσα παραλείπονται. → (προστέθηκαν, παραλείφθηκαν)"""
+        start_year = int(self.school_year.split("-")[0])
+        existing = []
+        for r in self.conn.execute("SELECT d, end_d FROM exceptions").fetchall():
+            try:
+                a = parse_date(r["d"]); z = parse_date(r["end_d"] or r["d"])
+                existing.append((a, z))
+            except ValueError:
+                pass
+        added, skipped = [], []
+        try:
+            lo = parse_date(self.get_setting("start_date"))
+            hi = parse_date(self.get_setting("end_date"))
+        except ValueError:
+            lo, hi = date(start_year, 9, 1), date(start_year + 1, 8, 31)
+        for a, z, label in school_holidays(start_year):
+            if z < lo or a > hi:
+                continue                               # εκτός της περιόδου εφημεριών (π.χ. Αγίου Πνεύματος μετά τις 15/6)
+            text =f"{label} ({fmt_date(a)}" + (f" – {fmt_date(z)})" if z != a else ")")
+            if any(not (z < ea or a > ez) for ea, ez in existing):
+                skipped.append(text)
+                continue
+            self.conn.execute("INSERT INTO exceptions(d,end_d,label,type,config) VALUES(?,?,?,?,'')",
+                              (a.isoformat(), z.isoformat(), label, "Χωρίς εφημερία"))
+            existing.append((a, z))
+            added.append(text)
+        if commit:
+            self.conn.commit()
+        return added, skipped
 
     def get_setting(self, key: str, default: str = "") -> str:
         row = self.conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
@@ -2764,59 +2901,65 @@ class EfimeriesApp:
             vals = [int(totals.get(t.id, 0)) for t in teachers]
             return (max(vals) - min(vals)) if vals else 0
 
+        # Κριτήριο: άθροισμα τετραγώνων των συνόλων (όχι μόνο μέγιστο − ελάχιστο). Μια μετακίνηση m λεπτών από
+        # τον/την H στον/στην L βελτιώνει όταν T_H − T_L > m, ακόμη κι αν άλλοι μένουν στο μέγιστο· έτσι ο αλγόριθμος
+        # δεν «κολλά» όταν πολλοί έχουν το ίδιο μεγαλύτερο σύνολο και όσοι έρχονται λίγες ημέρες φτάνουν τον μέσο όρο.
+        avail_cache: Dict[Tuple[int, int, int], bool] = {}
+        absent_cache: Dict[Tuple[int, str], bool] = {}
+
+        def can_take(t: Teacher, d_iso: str, weekday: int, interval_id: int) -> bool:
+            k = (t.id, weekday, interval_id)
+            if k not in avail_cache:
+                avail_cache[k] = bool(self.db.teacher_interval_available(t, weekday, interval_id))
+            if not avail_cache[k]:
+                return False
+            a = (t.id, d_iso)
+            if a not in absent_cache:
+                absent_cache[a] = bool(self._is_absent(t.id, parse_date(d_iso)))
+            return not absent_cache[a]
+
         changes = 0
         old_spread = spread()
         max_passes = max(500, len(rows) * 8)
         for _ in range(max_passes):
-            current_spread = spread()
-            if current_spread <= 20:
+            if spread() <= 0:
                 break
             used_slots = rebuild_used_slots()
+            tot = lambda t: total_minutes.get(t.id, 0)  # noqa: E731
+            order_high = sorted(teachers, key=tot, reverse=True)
+            order_low = sorted(teachers, key=tot)
             best = None
-            best_spread = current_spread
-            teacher_order_high = sorted(teachers, key=lambda t: total_minutes.get(t.id, 0), reverse=True)
-            teacher_order_low = sorted(teachers, key=lambda t: total_minutes.get(t.id, 0))
-            for high in teacher_order_high:
-                high_rows = [i for i, r in enumerate(rows) if r[6] == high.id]
-                high_rows.sort(key=lambda i: rows[i][7], reverse=True)
-                for idx in high_rows:
-                    row = rows[idx]
-                    d_iso, _weekday_name, interval_name, _st, _en, _area, _teacher_id, mins, _mode = row
-                    d_obj = parse_date(d_iso)
-                    weekday = d_obj.weekday()
+            for high in order_high:
+                th = tot(high)
+                if th - tot(order_low[0]) <= 0:
+                    break
+                for idx, row in enumerate(rows):
+                    if row[6] != high.id:
+                        continue
+                    d_iso, interval_name, mins = row[0], row[2], int(row[7])
                     interval_id = interval_id_by_name.get(interval_name)
                     if interval_id is None:
                         continue
-                    sk = slot_key(row)
-                    for low in teacher_order_low:
-                        if low.id == high.id:
+                    weekday = parse_date(d_iso).weekday()
+                    taken = used_slots.get(slot_key(row), set())
+                    for low in order_low:
+                        gap = th - tot(low)
+                        if gap <= mins:
+                            break                      # οι επόμενοι έχουν ακόμη μεγαλύτερο σύνολο
+                        if low.id == high.id or low.id in taken or not can_take(low, d_iso, weekday, interval_id):
                             continue
-                        if total_minutes.get(low.id, 0) >= total_minutes.get(high.id, 0):
-                            continue
-                        if self._is_absent(low.id, d_obj) or not self.db.teacher_interval_available(low, weekday, interval_id):
-                            continue
-                        if low.id in used_slots.get(sk, set()):
-                            continue
-                        new_totals = dict(total_minutes)
-                        new_totals[high.id] = new_totals.get(high.id, 0) - mins
-                        new_totals[low.id] = new_totals.get(low.id, 0) + mins
-                        new_spread = spread(new_totals)
-                        if new_spread < best_spread:
-                            # Δευτερεύον κριτήριο: να μη γυρίζει άδικα σε ήδη φορτωμένο/η.
-                            best = (idx, row, high, low, new_totals)
-                            best_spread = new_spread
-                            if new_spread <= 20:
-                                break
-                    if best_spread <= 20:
-                        break
-                if best_spread <= 20:
-                    break
+                        gain = mins * (gap - mins)
+                        if best is None or gain > best[0]:
+                            best = (gain, idx, row, high, low)
+                        break                          # για αυτή τη θέση, ο λιγότερο φορτωμένος διαθέσιμος
+                if best:
+                    break                              # πρώτα ξεφορτώνουμε τον πιο φορτωμένο
             if not best:
                 break
-            idx, row, _high, low, new_totals = best
+            _gain, idx, row, high, low = best
             rows[idx] = (row[0], row[1], row[2], row[3], row[4], row[5], low.id, row[7], row[8])
-            total_minutes.clear()
-            total_minutes.update(new_totals)
+            total_minutes[high.id] = total_minutes.get(high.id, 0) - int(row[7])
+            total_minutes[low.id] = total_minutes.get(low.id, 0) + int(row[7])
             changes += 1
         return rows, changes, spread() - old_spread
 
@@ -3525,7 +3668,95 @@ class EfimeriesApp:
                         reserves.append((d.isoformat(),sh["id"],rt.id,0,None))
                     else:
                         warnings.append(f"{fmt_date(d)} {sh['name']}: δεν υπάρχει διαθέσιμος/η αναπληρωματικός/ή")
+        rows = self._balance_shift_rows(rows, reserves, teachers, shifts, annual, total_minutes)
         return rows,reserves,warnings
+
+    def _balance_shift_rows(self, rows, reserves, teachers, shifts, annual, total_minutes):
+        """Τελικό πέρασμα ισοκατανομής βαρδιών: η σειρά των ημερών ευνοεί όσους έρχονται κάθε ημέρα, οπότε
+        μετακινούνται αναθέσεις από τον πιο φορτωμένο σε λιγότερο φορτωμένο διαθέσιμο, όσο η διαφορά είναι ≥ 2."""
+        if not rows or len(teachers) < 2:
+            return rows
+        rows = list(rows)
+        sid = {s["name"]: s["id"] for s in shifts}
+        reserve_of = {(r[0], r[1]): r[2] for r in reserves}
+        ok_cache: Dict[tuple, bool] = {}
+
+        def ok(t, d_iso, shift_id, area_id):
+            k = (t.id, d_iso, shift_id, area_id)
+            if k not in ok_cache:
+                d = parse_date(d_iso)
+                ok_cache[k] = bool(self.db.teacher_shift_available(t, d.weekday(), shift_id)
+                                   and self.db.teacher_allowed_for_shift_area(t.id, area_id)
+                                   and not self._is_absent(t.id, d))
+            return ok_cache[k]
+
+        for _ in range(len(rows) * 4):
+            busy: Dict[tuple, set] = {}
+            for r in rows:
+                busy.setdefault((r[0], r[2]), set()).add(r[6])
+            cnt = lambda t: annual.get(t.id, 0)  # noqa: E731
+            order_low = sorted(teachers, key=cnt)
+            moved = False
+            for high in sorted(teachers, key=cnt, reverse=True):
+                if cnt(high) - cnt(order_low[0]) < 2:
+                    break
+                for i, r in enumerate(rows):
+                    if r[6] != high.id:
+                        continue
+                    shift_id = sid.get(r[2])
+                    taken = busy.get((r[0], r[2]), set())
+                    for low in order_low:
+                        if cnt(high) - cnt(low) < 2:
+                            break
+                        if low.id in taken or reserve_of.get((r[0], shift_id)) == low.id or not ok(low, r[0], shift_id, r[9]):
+                            continue
+                        rows[i] = r[:6] + (low.id,) + r[7:]
+                        annual[high.id] -= 1; annual[low.id] = annual.get(low.id, 0) + 1
+                        total_minutes[high.id] = total_minutes.get(high.id, 0) - r[7]
+                        total_minutes[low.id] = total_minutes.get(low.id, 0) + r[7]
+                        moved = True
+                        break
+                    if moved:
+                        break
+                if moved:
+                    break
+            if not moved:
+                moved = self._shift_chain_move(rows, busy, reserve_of, sid, teachers, annual, total_minutes, ok)
+            if not moved:
+                break
+        return rows
+
+    @staticmethod
+    def _shift_chain_move(rows, busy, reserve_of, sid, teachers, annual, total_minutes, ok) -> bool:
+        """Μετακίνηση σε δύο βήματα, όταν ο λιγότερο φορτωμένος δεν μπορεί να πάρει απευθείας θέση του πιο
+        φορτωμένου (π.χ. έρχεται μόνο Τρίτη): ένας τρίτος δίνει μία θέση του στον λιγότερο φορτωμένο και παίρνει
+        μία από τον πιο φορτωμένο. Τα σύνολα των άλλων δεν αλλάζουν."""
+        cnt = lambda t: annual.get(t.id, 0)  # noqa: E731
+        hi_t = max(teachers, key=cnt); lo_t = min(teachers, key=cnt)
+        if cnt(hi_t) - cnt(lo_t) < 2:
+            return False
+        tby = {t.id: t for t in teachers}
+
+        def can(t, r):
+            s_id = sid.get(r[2])
+            return (t.id not in busy.get((r[0], r[2]), set()) and reserve_of.get((r[0], s_id)) != t.id
+                    and ok(t, r[0], s_id, r[9]))
+
+        for j, rm in enumerate(rows):                      # θέση του «μεσαίου» που μπορεί να πάρει ο λιγότερο φορτωμένος
+            mid = tby.get(rm[6])
+            if mid is None or mid.id in (hi_t.id, lo_t.id) or not can(lo_t, rm):
+                continue
+            for i, rh in enumerate(rows):                  # θέση του πιο φορτωμένου που μπορεί να πάρει ο «μεσαίος»
+                if rh[6] != hi_t.id or i == j or (rh[0], rh[2]) == (rm[0], rm[2]) or not can(mid, rh):
+                    continue
+                rows[j] = rm[:6] + (lo_t.id,) + rm[7:]
+                rows[i] = rh[:6] + (mid.id,) + rh[7:]
+                annual[hi_t.id] -= 1; annual[lo_t.id] = annual.get(lo_t.id, 0) + 1
+                total_minutes[mid.id] = total_minutes.get(mid.id, 0) - rm[7] + rh[7]
+                total_minutes[lo_t.id] = total_minutes.get(lo_t.id, 0) + rm[7]
+                total_minutes[hi_t.id] = total_minutes.get(hi_t.id, 0) - rh[7]
+                return True
+        return False
 
     def _delete_assignments(self, start: Optional[date] = None, end: Optional[date] = None, include_locked: bool = True) -> int:
         """Διαγράφει αναθέσεις και τις συνδεδεμένες αλλαγές με ασφαλή σειρά."""

@@ -6,19 +6,23 @@
 <title>Εφημερίες Εκπαιδευτικών</title>
 <style>
 :root{
-  --bg:#f4f6f9;--panel:#fff;--panel2:#f8fafc;--line:#e3e8ef;--text:#1b2733;--muted:#66758a;
-  --accent:#2563eb;--accent-d:#1d4ed8;--accent-soft:#e8efff;--ok:#16794a;--ok-soft:#e3f6ec;
-  --warn:#9a5b00;--warn-soft:#fff3d9;--bad:#b3261e;--bad-soft:#fde8e6;--lock:#6b7280;
-  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);--r:14px;
+  /* Κοινή παλέτα της σουίτας «Σχολικές Εφαρμογές» (ίδια με το Ωρολόγιο): μαυροπίνακας, χαρτί, κίτρινο μολύβι. */
+  --bg:#EEF1EE;--panel:#fff;--panel2:#F5F7F5;--line:#D6DDD8;--text:#1E2A32;--muted:#5E6B73;
+  --accent:#24433C;--accent-d:#2E5349;--accent-soft:#E2ECE6;--ok:#2F7D46;--ok-soft:#E3F2E7;
+  --warn:#9A6B00;--warn-soft:#FDF3CF;--bad:#B83A2B;--bad-soft:#FBE9E6;--lock:#6b7280;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 3px 10px rgba(16,24,40,.05);--r:10px;
+  --side:#24433C;--pencil:#F2C230;--on-accent:#fff;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#0f141b;--panel:#171e28;--panel2:#1c2531;--line:#2a3544;--text:#e6edf5;--muted:#93a3b8;
-  --accent:#5b8cff;--accent-d:#7aa2ff;--accent-soft:#1d2a47;--ok:#4ade80;--ok-soft:#14301f;
-  --warn:#fbbf24;--warn-soft:#352a0c;--bad:#ff8a80;--bad-soft:#3a1714;--lock:#9aa7b8;--shadow:0 1px 2px #0006,0 4px 14px #0004}}
+  --bg:#121917;--panel:#19221f;--panel2:#1f2a26;--line:#2d3a35;--text:#e3ebe6;--muted:#9aaba2;
+  --accent:#8cc5a8;--accent-d:#a6d6bd;--accent-soft:#1f3530;--ok:#6fd08f;--ok-soft:#173023;
+  --warn:#f2c230;--warn-soft:#352c0e;--bad:#ff8a80;--bad-soft:#3a1714;--lock:#9aa7a2;--shadow:0 1px 2px #0006,0 4px 14px #0004;
+  --side:#0f1715;--on-accent:#10201a}}
 :root[data-theme=dark]{
-  --bg:#0f141b;--panel:#171e28;--panel2:#1c2531;--line:#2a3544;--text:#e6edf5;--muted:#93a3b8;
-  --accent:#5b8cff;--accent-d:#7aa2ff;--accent-soft:#1d2a47;--ok:#4ade80;--ok-soft:#14301f;
-  --warn:#fbbf24;--warn-soft:#352a0c;--bad:#ff8a80;--bad-soft:#3a1714;--lock:#9aa7b8;--shadow:0 1px 2px #0006,0 4px 14px #0004}
+  --bg:#121917;--panel:#19221f;--panel2:#1f2a26;--line:#2d3a35;--text:#e3ebe6;--muted:#9aaba2;
+  --accent:#8cc5a8;--accent-d:#a6d6bd;--accent-soft:#1f3530;--ok:#6fd08f;--ok-soft:#173023;
+  --warn:#f2c230;--warn-soft:#352c0e;--bad:#ff8a80;--bad-soft:#3a1714;--lock:#9aa7a2;--shadow:0 1px 2px #0006,0 4px 14px #0004;
+  --side:#0f1715;--on-accent:#10201a}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
@@ -48,7 +52,7 @@ h2{font-size:15px;margin:0 0 12px}
 .stat span{color:var(--muted);font-size:12.5px}
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:550}
 .btn:hover{background:var(--panel2)}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn.pri:hover{background:var(--accent-d)}
 .btn.danger{color:var(--bad)}
 .btn.sm{padding:5px 10px;font-size:13px}
@@ -83,6 +87,8 @@ label.f{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:
 .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:120px}
 .col h3{margin:0 0 8px;font-size:13px}
 .col h3.today{color:var(--accent)}
+.col.istoday{border-color:var(--pencil);box-shadow:inset 0 3px 0 var(--pencil)}.todaytag{margin-left:6px;font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-soft);padding:1px 7px;border-radius:9px}
+.col.off{background:repeating-linear-gradient(135deg,var(--panel) 0 8px,var(--panel2) 8px 16px)}.offday{font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 2px}
 .cell{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel2);border-radius:9px;padding:6px 8px;margin-bottom:7px;cursor:pointer}
 .cell.locked{border-left-color:var(--lock)}
 .cell.rep{border-left-color:#d97706}
@@ -92,12 +98,12 @@ th{text-align:left;color:var(--muted);font-size:12px;font-weight:700;padding:8px
 td{padding:9px 10px;border-bottom:1px solid var(--line)}
 tr.clk{cursor:pointer}
 tr.clk:hover td{background:var(--panel2)}
-.rank{display:inline-flex;gap:4px;flex-wrap:wrap}.rk{font-size:12px;padding:1px 7px;border-radius:9px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}.rk.first{background:var(--accent);color:#fff;font-weight:600}
+.rank{display:inline-flex;gap:4px;flex-wrap:wrap}.rk{font-size:12px;padding:1px 7px;border-radius:9px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}.rk.first{background:var(--accent);color:var(--on-accent);font-weight:600}
 .btn.alt{background:var(--warn-soft);border-color:var(--warn);color:var(--text)}
 .dots{display:inline-flex;gap:3px}
 .dot{width:24px;height:24px;border-radius:7px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
 .dot.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.dot.pri{background:var(--accent);color:#fff;border-color:transparent}
+.dot.pri{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .dot.alt{background:var(--warn-soft);color:var(--warn);border-color:transparent}
 button.dot{cursor:pointer}
 .drawer-bg{position:fixed;inset:0;background:#0006;display:none;z-index:20}
@@ -115,7 +121,7 @@ button.dot{cursor:pointer}
 .cand .t{font-weight:600}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:40;max-width:80vw}
 .step{display:flex;gap:12px;align-items:flex-start}
-.num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700;flex:none}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;margin-bottom:8px}
 .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
 .opt b{display:block}
@@ -129,13 +135,13 @@ details>summary{cursor:pointer;font-weight:600;color:var(--muted)}
 .upd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:var(--accent-soft);color:var(--accent);margin-bottom:14px;font-weight:600}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;min-width:180px;flex:1}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
 /* ---- κοινή εμφάνιση με το «Ωρολόγιο Σχολείου»: σκούρα πλαϊνή μπάρα με ομάδες, μενού, γραμμή εργαλείων, μεγάλα εικονίδια ---- */
-.side{background:#1f3550;color:#e8eef6;border-right:0}
-.brand b{color:#fff}.brand span{color:#b9c7d8}
-.nav .grp{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#93a7bf;padding:14px 12px 4px;font-weight:700}
-.nav a{color:#dfe7f1;font-weight:500}.nav a:hover{background:#ffffff14}.nav a.on{background:#ffffff22;color:#fff;box-shadow:inset 3px 0 0 #f2c230}
-.nav a .n{width:22px;height:22px;border-radius:50%;border:1.5px solid #8fa5bf;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;flex:none}
-.nav a.on .n{border-color:#f2c230;color:#f2c230}
-.side .foot{color:#9fb1c6}.side .foot a{color:#dfe7f1;display:block;padding:7px 2px;cursor:pointer;text-decoration:none;font-weight:600}.side .foot a:hover{color:#fff}
+.side{background:var(--side);color:#E7EEE9;border-right:0}
+.brand b{color:#fff}.brand span{color:#B9CBC2}
+.nav .grp{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#ffffff7a;padding:14px 12px 4px;font-weight:700}
+.nav a{color:#E7EEE9;font-weight:500}.nav a:hover{background:#ffffff14}.nav a.on{background:#ffffff22;color:#fff;box-shadow:inset 3px 0 0 var(--pencil)}
+.nav a .n{width:22px;height:22px;border-radius:50%;border:1.5px solid #9DB5AA;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;flex:none}
+.nav a.on .n{border-color:var(--pencil);color:var(--pencil)}
+.side .foot{color:#9FB6AB}.side .foot a{color:#E7EEE9;display:block;padding:7px 2px;cursor:pointer;text-decoration:none;font-weight:600}.side .foot a:hover{color:#fff}
 .mainc{display:flex;flex-direction:column;min-width:0;height:100vh}
 .mainc .main{flex:1}
 .menubar{display:flex;align-items:stretch;gap:2px;padding:0 10px;height:30px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13.5px;flex:none}
@@ -144,7 +150,7 @@ details>summary{cursor:pointer;font-weight:600;color:var(--muted)}
 .popmenu{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;min-width:290px;max-height:calc(100vh - 50px);overflow:auto}
 .popmenu button{display:flex;width:100%;justify-content:space-between;gap:16px;background:none;border:0;padding:7px 10px;border-radius:6px;font-size:13.5px;cursor:pointer;text-align:left}
 .popmenu button:hover:not(:disabled),.popmenu button:focus-visible{background:var(--panel2);outline:none}.popmenu button:disabled{color:var(--muted);cursor:default}.popmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}.popmenu kbd{font:inherit;font-size:11.5px;color:var(--muted)}
-.ribbon{display:flex;align-items:stretch;gap:2px;padding:4px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;min-height:64px}
+.ribbon{display:flex;align-items:stretch;gap:2px;padding:4px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:thin;min-height:64px}
 .ribbon.off{display:none}.ribbon .rb{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;max-width:96px;padding:5px 6px 4px;border:0;border-radius:6px;background:none;font-size:11.5px;line-height:1.2;cursor:pointer;text-align:center;flex:none}
 .ribbon .rb i{font-style:normal;font-size:21px;line-height:24px;height:24px}.ribbon .rb:hover:not(:disabled){background:var(--panel2)}.ribbon .rb.on{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}.ribbon .rb:disabled{opacity:.4;cursor:default}
 .ribbon .rsep{width:1px;background:var(--line);margin:4px 5px;flex:none}
@@ -166,14 +172,45 @@ details>summary{cursor:pointer;font-weight:600;color:var(--muted)}
 .htile:hover{border-color:var(--accent);transform:translateY(-1px)}.htile i{font-style:normal;font-size:38px;line-height:44px}.htile b{font-size:15px}.htile span{font-size:12.5px;color:var(--muted);line-height:1.35}.htile em{font-style:normal;font-size:12px;color:var(--accent);font-weight:650}
 .htile.main{border-color:var(--accent);background:var(--accent-soft)}
 @media (max-width:860px){.app{grid-template-columns:1fr}.ribbon,.menubar{display:none}.nav .grp{display:none}.side{flex-direction:row;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.brand,.side .foot{display:none}.nav{flex-direction:row}.main{padding:18px 14px 60px}}
+
+/* ---- Σουίτα «Σχολικές Εφαρμογές»: ίδια κεφαλίδα στο Ωρολόγιο και στις Εφημερίες ---- */
+.brand{display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center}
+.brand .logo{grid-row:1/span 4;align-self:start;width:34px;height:34px;border-radius:8px;background:var(--pencil) center/28px no-repeat;box-shadow:0 1px 0 #0003}
+.brand .app-n{grid-column:2;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffffffb0;font-weight:700;line-height:1.3}
+.brand>b,.brand>span{grid-column:2;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.suitesw{display:flex;gap:3px;margin:10px 12px 4px;padding:3px;border-radius:9px;background:#0000002e}.suitesw:empty{display:none}
+.suitesw button{flex:1;border:0;border-radius:7px;background:none;color:#C9D8D0;font:inherit;font-size:12px;font-weight:600;padding:5px 4px;cursor:pointer;white-space:nowrap}
+.suitesw button.cur{background:#ffffff24;color:#fff;box-shadow:inset 0 -2px 0 var(--pencil);cursor:default}
+.suitesw button:not(.cur):hover{background:#ffffff14;color:#fff}
+.brand .logo{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4.5l9.5 3.6v6.7c0 6.2-4.1 10.3-9.5 12.7-5.4-2.4-9.5-6.5-9.5-12.7V8.1z' fill='%2324433C'/%3E%3Cpath d='M16 8.6l5.6 2.1v4.1c0 3.9-2.3 6.7-5.6 8.4z' fill='%23E7EEE9'/%3E%3C/svg%3E")}
+.brand{padding:4px 6px 6px}
+/* κοινή τυπογραφία με το Ωρολόγιο */
+body{font:13.5px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:22px;font-weight:650}h2{font-weight:600}.nav a{font-size:13.5px}
+.nav .grp{color:#ffffffa8}
+/* χρώμα εκπαιδευτικού (ίδιο με το Ωρολόγιο) */
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0;box-shadow:inset 0 0 0 1px #0000002a;flex:none}
+/* μηνιαίο ημερολόγιο */
+.mcal{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:6px}
+.mcal .hd{font-size:12px;font-weight:700;color:var(--muted);padding:0 4px}
+.mday{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 6px 6px;min-height:96px;display:flex;flex-direction:column;gap:3px}
+.mday .dn{font-size:12px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.mday.out{opacity:.4;background:transparent}.mday.istoday{border-color:var(--pencil);box-shadow:inset 0 3px 0 var(--pencil)}.mday.istoday .dn{color:var(--text)}
+.mday.off{background:repeating-linear-gradient(135deg,var(--panel) 0 8px,var(--panel2) 8px 16px)}.mday .ol{font-size:11.5px;font-weight:600;color:var(--muted)}
+.mchip{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:2px 7px;font-size:12px;line-height:1.35;color:#1E2A32;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mchip:hover{filter:brightness(.95);outline:1px solid #0003}.mchip.locked{opacity:.75}.mchip.rep{box-shadow:inset 3px 0 0 #d97706}
+/* «άδειες» οθόνες με το επόμενο βήμα */
+.empty.cta{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 18px}.empty.cta .ei{font-size:34px;line-height:1}.empty.cta b{color:var(--text);font-size:15px}
+/* Μεγαλύτερα γράμματα: κοινή ρύθμιση με το Ωρολόγιο */
+html.large .app{zoom:1.15;height:calc(100vh / 1.15);width:calc(100vw / 1.15)}html.large .mainc{height:calc(100vh / 1.15)}html.large .drawer{zoom:1.15}html.large body{overflow:hidden}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><b id="bSchool">Εφημερίες</b><span id="bYear"></span></div>
+    <div class="brand"><i class="logo" aria-hidden="true"></i><small class="app-n">Εφημερίες Εκπαιδευτικών</small><b id="bSchool">Σχολείο</b><span id="bYear"></span></div><div class="suitesw" id="suitesw" role="navigation" aria-label="Εφαρμογές της σουίτας"></div>
     <nav class="nav" id="nav"></nav>
-    <div class="foot"><a id="nAppSet" href="#appsettings">⚙ Ρυθμίσεις εφαρμογής</a><a id="nSib" class="hide" title="Άνοιγμα της άλλης εφαρμογής της σουίτας">📅 Ωρολόγιο Σχολείου ↗</a><span id="bVer"></span><div style="font-size:11px;margin-top:4px;color:#8fa5bf" title="Ιδέα και σχεδιασμός: Σταμάτης Κοκολόγος, εκπαιδευτικός ΠΕ70, 22ο Δημοτικό Σχολείο Λαμίας">Σχεδιασμός: Σ. Κοκολόγος · ΠΕ70</div></div>
+    <div class="foot"><a id="nAppSet" href="#appsettings">⚙ Ρυθμίσεις εφαρμογής</a><a id="nSib" class="hide" title="Άνοιγμα της άλλης εφαρμογής της σουίτας">📅 Ωρολόγιο Σχολείου ↗</a><span id="bVer"></span><div style="font-size:11px;margin-top:4px;color:#9FB6AB" title="Ιδέα και σχεδιασμός: Σταμάτης Κοκολόγος, εκπαιδευτικός ΠΕ70, 22ο Δημοτικό Σχολείο Λαμίας">Σχεδιασμός: Σ. Κοκολόγος · ΠΕ70</div></div>
   </aside>
   <div class="mainc"><nav class="menubar" id="menubar" aria-label="Μενού εφαρμογής"></nav><div class="ribbon" id="ribbon" role="toolbar" aria-label="Γραμμή εργαλείων"></div>
   <main class="main"><div class="wrap" id="view"></div></main></div>
@@ -221,13 +258,15 @@ PAGES.filter(p=>p[0]!=="appsettings").forEach(([k,l],i)=>{if(GROUPS[k])nav.appen
 $("#nSib").onclick=launchOrologio;
 async function launchOrologio(){await guard(async()=>{await api("/api/launch/orologio",{});toast("Ανοίγει το «Ωρολόγιο Σχολείου»…")})}
 function go(k){location.hash="#"+k}
+/* Θέμα και μέγεθος γραμμάτων είναι κοινά με το Ωρολόγιο: εφαρμόζονται όταν επιστρέφετε στο παράθυρο. */
+addEventListener("focus",async()=>{try{const s=await api("/api/state");if(s.theme&&s.theme!==THEME){THEME=s.theme;applyTheme()}if((s.scale||"normal")!==SCALE)applyScale(s.scale);if(S){S.theme=s.theme;S.scale=s.scale}}catch(e){}});
 window.addEventListener("hashchange",route);
 async function route(){
   cur=(location.hash||"#home").slice(1).split("/")[0];if(cur==="more")cur="settings";if(!PAGES.some(p=>p[0]===cur))cur="home";
   PAGES.forEach(p=>{const a=$("#n-"+p[0]);if(a)a.classList.toggle("on",p[0]===cur)});$("#nAppSet").style.color=cur==="appsettings"?"#f2c230":"";
   closeDrawer();
   const v=$("#view");v.replaceChildren(h("div",{class:"empty"},"Φόρτωση…"));
-  try{S=await api("/api/state");if(S.theme!==THEME){THEME=S.theme||"auto";applyTheme()}$("#bSchool").textContent=S.school;$("#bYear").textContent="Σχολικό έτος "+S.year;$("#bVer").textContent="v"+S.version+" · "+S.arch;$("#nSib").classList.toggle("hide",!S.sibling);renderMenubar();renderRibbon();
+  try{S=await api("/api/state");if(S.theme!==THEME){THEME=S.theme||"auto";applyTheme()}$("#bSchool").textContent=S.school;$("#bYear").textContent="Σχολικό έτος "+S.year;$("#bVer").textContent="v"+S.version+" · "+S.arch;$("#nSib").classList.add("hide");$("#suitesw").replaceChildren(...(S.sibling?[h("button",{onclick:launchOrologio,title:"Άνοιγμα του Ωρολογίου Σχολείου"},"📅 Ωρολόγιο"),h("button",{class:"cur","aria-current":"page",title:"Είστε στις Εφημερίες Εκπαιδευτικών"},"🛡 Εφημερίες")]:[]));if((S.scale||"normal")!==SCALE)applyScale(S.scale);renderMenubar();renderRibbon();
     v.replaceChildren();if(S.update)v.append(updBanner());await PAGE[cur](v)}catch(e){v.replaceChildren(h("div",{class:"alert bad"},"⚠ "+e.message))}
 }
 /* ---------------- Μενού και γραμμή εργαλείων (όπως στο «Ωρολόγιο Σχολείου») ---------------- */
@@ -240,7 +279,7 @@ function MENUS(){const ok=!!S,rec=(ok&&S.recent||[]).filter(f=>f.exists).slice(0
    ["🖨 Εκτύπωση τρέχουσας εβδομάδας","",()=>printRange(...weekRange(new Date()))],["🖨 Εκτύπωση τρέχοντος μήνα","Ctrl+P",()=>printRange(...monthRange(new Date()))],["🖨 Εκτυπώσεις και εξαγωγές…","",()=>go("reports")],["-"],
    ["⏻ Έξοδος","",()=>{if(confirm("Να κλείσει η εφαρμογή;"))api("/api/quit",{}).then(()=>{document.body.innerHTML='<div style="padding:60px;text-align:center;font:16px system-ui">Η εφαρμογή έκλεισε.</div>'})}]]],
  ["Επεξεργασία",[["↶ Αναίρεση","Ctrl+Z",doUndo,ok&&!!S.can_undo],["-"],["👤 Νέος εκπαιδευτικός","",()=>{go("teachers");setTimeout(addTeacher,300)}],["🚫 Καταχώρηση απουσίας","",()=>go("absences")],["-"],["🔒 Κλείδωμα πραγματοποιημένων έως…","",lockUntil]]],
- ["Προβολή",PAGES.map(([k,l],i)=>[(cur===k?"✓":"")+"|"+(k==="home"||k==="appsettings"?"":i+". ")+PICON[k]+" "+l,"",()=>go(k)])],
+ ["Προβολή",[...PAGES.map(([k,l],i)=>[(cur===k?"✓":"")+"|"+(k==="home"||k==="appsettings"?"":i+". ")+PICON[k]+" "+l,"",()=>go(k)]),["-"],[(THEME==="light"?"✓":"")+"|☀ Φωτεινή εμφάνιση","",()=>setTheme("light").then(route)],[(THEME==="dark"?"✓":"")+"|🌙 Σκοτεινή εμφάνιση","",()=>setTheme("dark").then(route)],[(THEME==="auto"?"✓":"")+"|◐ Όπως τα Windows","",()=>setTheme("auto").then(route)],[(SCALE==="large"?"✓":"")+"|🔍 Μεγαλύτερα γράμματα","",()=>setScale(SCALE==="large"?"normal":"large")]]],
  ["Πρόγραμμα",[["✨ Παραγωγή προγράμματος…","",()=>go("generate")],["📅 Πρόγραμμα","",()=>go("schedule")],["📆 Σήμερα","",goToday],["-"],["🔒 Κλείδωμα πραγματοποιημένων έως…","",lockUntil],["-"],["🖨 Εκτυπώσεις","",()=>go("reports")]]],
  ["Ρυθμίσεις",[...SCHOOL_TABS.map(([k,l])=>[STICON[k]+" "+l,"",()=>goSet(k)]),["-"],...APP_TABS.map(([k,l])=>[ATICON[k]+" "+l,"",()=>goApp(k)])]],
  ["Εργαλεία",[["🔄 Ενημέρωση από το Ωρολόγιο…","",()=>{ORO=true;goSet("timetable")}],["📥 Εισαγωγή ωρολογίου (aSc / Excel)","",()=>goSet("timetable")],
@@ -298,7 +337,10 @@ function ribItems(){const M=MENUS(),f=(m,l)=>{const x=M.find(z=>z[0]===m);return
 function renderRibbon(){const r=$("#ribbon");r.classList.toggle("off",RIBOFF);if(RIBOFF){r.replaceChildren();return}
   const its=ribItems();while(its.length&&its[0][0]==="-")its.shift();
   r.replaceChildren(...its.map(it=>{if(it[0]==="-")return h("span",{class:"rsep"});const [lab,key,fn,en=true]=it,L=ribLabel(lab);
-    return h("button",{class:"rb"+(L.on?" on":""),disabled:!en,title:L.lab,onclick:()=>setTimeout(fn,0)},h("i",{"aria-hidden":"true"},L.ic),h("span",{},L.lab))}))}
+    return h("button",{class:"rb"+(L.on?" on":""),disabled:!en,title:L.lab,onclick:()=>setTimeout(fn,0)},h("i",{"aria-hidden":"true"},L.ic),h("span",{},ribShort(L.lab)))}))}
+/* σύντομες ετικέτες στη γραμμή εργαλείων (ολόκληρο το όνομα φαίνεται στο title και στα μενού) */
+const RIB_SHORT=[["Εκτύπωση τρέχουσας εβδομάδας","Εβδομάδα"],["Εκτύπωση τρέχοντος μήνα","Μήνας"],["Ενημέρωση από το Ωρολόγιο","Από Ωρολόγιο"],["Καταχώρηση απουσίας","Απουσία"],["Παραγωγή προγράμματος","Παραγωγή"],["Ωρολόγιο Σχολείου","Ωρολόγιο ↗"],["Οδηγός χρήσης","Οδηγός"]];
+function ribShort(l){const x=RIB_SHORT.find(([a])=>l.startsWith(a));return x?x[1]:l}
 /* ---------------- Συρτάρι ---------------- */
 function openDrawer(title,sub,body,foot){$("#dTitle").textContent=title;$("#dSub").textContent=sub||"";$("#dBody").replaceChildren(...[].concat(body));$("#dFoot").replaceChildren(...[].concat(foot||[]));$("#drawer").classList.add("open");$("#bg").style.display="block"}
 function lockUntil(){const y=new Date();y.setDate(y.getDate()-1);const d=h("input",{type:"date",value:iso(y)});
@@ -364,26 +406,29 @@ PAGE.home=async v=>{
 };
 const hm=m=>{m=Math.round(m);const hh=Math.floor(m/60),mm=m%60;return hh?(hh+" ώρ."+(mm?" "+mm+"΄":"")):mm+"΄"};
 function fairCard(){
-  const D=S.fair,tot=x=>x.minutes+(x.credit||0),top=Math.max(...D.map(tot),1),mean=D.reduce((a,x)=>a+tot(x),0)/D.length,scale=Math.max(top,mean)*1.12;
+  const D=S.fair,tot=x=>x.minutes+(x.credit||0),top=Math.max(...D.map(tot),1),mean=D.reduce((a,x)=>a+tot(x),0)/D.length,scale=Math.max(top,mean)*1.25;
   const card=h("div",{class:"card",style:"margin-bottom:16px"},h("h2",{},"Ισοκατανομή φόρτου"),
     h("p",{class:"m",style:"color:var(--muted);margin-top:-4px"},"Συνολικός χρόνος εφημερίας κάθε εκπαιδευτικού στο σχολικό έτος. Πατήστε μια μπάρα για να δείτε το πρόγραμμά του."));
-  if(top<=1){card.append(h("div",{class:"empty"},"Δεν υπάρχει ακόμη πρόγραμμα εφημεριών."));return card}
+  if(top<=1){card.append(emptyCTA("✨","Δεν υπάρχει ακόμη πρόγραμμα εφημεριών","Η ισοκατανομή φαίνεται εδώ μόλις δημιουργηθεί το πρόγραμμα.",h("button",{class:"btn pri",onclick:()=>go("generate")},"✨ Παραγωγή προγράμματος")));return card}
   const g=h("div",{class:"fair",style:"margin-top:26px"});
   D.forEach((x,i)=>{const cr=x.credit||0,pct=100*tot(x)/scale,pr=100*x.minutes/scale,d=tot(x)-mean,cls=Math.abs(d)<=0.1*mean?"":(d>0?"hi":"lo");
     const tr=h("div",{class:"tr",title:x.name+": "+hm(x.minutes)+(cr?" + "+hm(cr)+" μέσος όρος για ημέρες χωρίς αναπλήρωση":"")+" ("+(d>=0?"+":"−")+hm(Math.abs(d))+" από τον μέσο όρο)",onclick:()=>{SV.teacher=x.name;go("schedule")}},
       h("div",{class:"bar "+cls,style:"width:"+pr+"%"}),cr?h("div",{class:"bar cr "+cls,style:"left:"+pr+"%;width:"+(pct-pr)+"%"}):null,h("span",{class:"val",style:"left:calc("+pct+"% + 6px)"},hm(tot(x))));
     if(i===0)tr.append(h("div",{class:"mean",style:"left:"+(100*mean/scale)+"%"},h("span",{class:"ml"},"μέσος όρος "+hm(mean))));
     else tr.append(h("div",{class:"mean",style:"left:"+(100*mean/scale)+"%"}));
-    g.append(h("div",{class:"nm",title:x.name},x.name),tr)});
+    g.append(h("div",{class:"nm",title:x.name},x.name,h("i",{class:"sw",style:"background:"+tc(x.name)+";margin:0 0 0 7px"})),tr)});
   card.append(g,h("div",{class:"legend"},h("span",{},h("i",{style:"background:var(--accent)"}),"κοντά στον μέσο όρο (±10%)"),
     h("span",{},h("i",{style:"background:#d98a1c"}),"πάνω από τον μέσο όρο"),h("span",{},h("i",{style:"background:#7cb7d8"}),"κάτω από τον μέσο όρο"),
     D.some(x=>x.credit)?h("span",{},h("i",{style:"background:repeating-linear-gradient(45deg,var(--muted) 0 3px,transparent 3px 7px)"}),"μέσος όρος για ημέρες χωρίς αναπλήρωση (μακροχρόνια άδεια, πριν/μετά την παρουσία στο σχολείο)"):null));
   return card}
+const tc=n=>(S&&S.colors&&S.colors[n])||"#C0C4CF",
+  fg=bg=>{const x=(bg||"#ffffff").replace("#","");const [r,g,b]=[0,2,4].map(i=>{const c=parseInt(x.substr(i,2),16)/255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4});return (0.2126*r+0.7152*g+0.0722*b)>0.2?"#1E2A32":"#ffffff"},sw=n=>h("i",{class:"sw",style:"background:"+tc(n),"aria-hidden":"true"});
+function emptyCTA(ic,title,text,...btns){return h("div",{class:"empty cta"},h("span",{class:"ei","aria-hidden":"true"},ic),h("b",{},title),text?h("span",{},text):null,btns.length?h("div",{class:"row",style:"justify-content:center"},...btns):null)}
 const stChip=r=>r.d<S.today?h("span",{class:"chip ok"},"πραγματοποιήθηκε"):(r.locked?h("span",{class:"chip"},"κλειδωμένη"):null);
 const stat=(n,l)=>h("div",{class:"card stat"},h("b",{},String(n)),h("span",{},l));
 function list(rows,withDate){const l=h("div",{class:"list"});rows.forEach(r=>l.append(h("div",{class:"item",onclick:()=>openAssign(r.id)},
   h("div",{style:"min-width:64px"},h("div",{class:"t"},withDate?fmt(r.d).slice(0,5):r.start),h("div",{class:"m"},withDate?r.weekday.slice(0,3):r.interval)),
-  h("div",{class:"sp"},h("div",{class:"t"},r.teacher),h("div",{class:"m"},r.area+(withDate?" · "+r.interval:""))),
+  h("div",{class:"sp"},h("div",{class:"t"},sw(r.teacher),r.teacher),h("div",{class:"m"},r.area+(withDate?" · "+r.interval:""))),
   stChip(r),r.replaced?h("span",{class:"chip warn"},"αντικατάσταση"):null)));return l}
 async function doUndo(){await guard(async()=>{const r=await api("/api/undo",{});toast(r.msg);route()})}
 const monthRange=d=>[iso(new Date(d.getFullYear(),d.getMonth(),1)),iso(new Date(d.getFullYear(),d.getMonth()+1,0))];
@@ -393,7 +438,7 @@ let SV={view:(()=>{try{return localStorage.getItem("ef.sv")||"week"}catch(e){ret
 PAGE.schedule=async v=>{
   if(!SV.month){SV.month=new Date(parse(S.today).getFullYear(),parse(S.today).getMonth(),1);SV.goToday=true}
   const [a,z]=monthRange(SV.month);
-  const rows=(await api("/api/schedule?"+q({from:a,to:z}))).rows;
+  const SR=await api("/api/schedule?"+q({from:a,to:z})),rows=SR.rows,OFF=SR.off||{};
   const names=[...new Set(rows.map(r=>r.teacher))].sort((x,y)=>x.localeCompare(y,"el"));
   const sel=h("select",{onchange:e=>{SV.teacher=e.target.value;draw()}},h("option",{value:""},"Όλοι οι εκπαιδευτικοί"),...names.map(n=>h("option",{value:n,selected:n===SV.teacher},n)));
   v.append(h("h1",{},"Πρόγραμμα"),h("p",{class:"sub"},"Πάτησε μια εφημερία για λεπτομέρειες, αλλαγή εκπαιδευτικού ή κλείδωμα."));
@@ -403,23 +448,30 @@ PAGE.schedule=async v=>{
     h("button",{class:"btn sm",onclick:()=>{SV.month=new Date(SV.month.getFullYear(),SV.month.getMonth()+1,1);route()},"aria-label":"Επόμενος μήνας"},"›"),
     h("button",{class:"btn sm",onclick:()=>{SV.month=null;SV.goToday=true;route()}},"Σήμερα"),
     h("div",{class:"sp"}),sel,
-    h("div",{class:"seg"},["week","list"].map(k=>h("button",{class:SV.view===k?"on":"",onclick:()=>{SV.view=k;try{localStorage.setItem("ef.sv",k)}catch(e){}route()}},k==="list"?"Λίστα":"Εβδομάδες"))),
+    h("div",{class:"seg"},["month","week","list"].map(k=>h("button",{class:SV.view===k?"on":"",onclick:()=>{SV.view=k;try{localStorage.setItem("ef.sv",k)}catch(e){}route()}},{month:"Μήνας",week:"Εβδομάδες",list:"Λίστα"}[k]))),
     h("button",{class:"btn sm",onclick:()=>printRange(a,z)},"Εκτύπωση μήνα"));
   v.append(bar);const box=h("div");v.append(box);
   function draw(){
     const rs=rows.filter(r=>!SV.teacher||r.teacher===SV.teacher);box.replaceChildren();
-    if(!rs.length){box.append(h("div",{class:"card empty"},rows.length?"Καμία εφημερία για αυτόν τον εκπαιδευτικό τον μήνα.":"Δεν υπάρχουν εφημερίες αυτόν τον μήνα. Δημιούργησε πρόγραμμα από την Παραγωγή."));return}
-    if(SV.view==="list"){let last="";rs.forEach(r=>{if(r.d!==last){last=r.d;box.append(h("div",{class:"day","data-d":r.d},h("span",{class:r.d===S.today?"today":""},longDate(r.d)),r.d===S.today?h("small",{},"σήμερα"):null))}
+    if(!rs.length&&!(SV.view==="month"&&!SV.teacher&&Object.keys(OFF).length)){box.append(h("div",{class:"card"},rows.length?h("div",{class:"empty"},"Καμία εφημερία για αυτόν τον εκπαιδευτικό τον μήνα."):S.assignments?emptyCTA("📅","Καμία εφημερία αυτόν τον μήνα","Ο μήνας είναι εκτός του διαστήματος του προγράμματος ή είναι διακοπές.",h("button",{class:"btn",onclick:()=>{SV.month=null;SV.goToday=true;route()}},"Σήμερα")):emptyCTA("✨","Δεν υπάρχει ακόμη πρόγραμμα εφημεριών","Ορίστε εκπαιδευτικούς και ζώνες και δημιουργήστε το πρόγραμμα με ένα κλικ.",h("button",{class:"btn pri",onclick:()=>go("generate")},"✨ Παραγωγή προγράμματος"))));return}
+    if(SV.view==="month"){const first=new Date(SV.month),mon=new Date(first);mon.setDate(first.getDate()-((first.getDay()+6)%7));if(first.getDay()===6||first.getDay()===0)mon.setDate(mon.getDate()+7);
+      const g=h("div",{class:"mcal"},...DAYS.map(d=>h("div",{class:"hd"},d)));
+      for(const d=new Date(mon);d.getMonth()===first.getMonth()||d<first;d.setDate(d.getDate()+7)){for(let i=0;i<5;i++){const x=new Date(d);x.setDate(d.getDate()+i);const ds=iso(x),inM=x.getMonth()===first.getMonth();
+          const cell=h("div",{class:"mday"+(inM?"":" out")+(ds===S.today?" istoday":"")+(OFF[ds]&&inM?" off":""),"data-d":ds},h("div",{class:"dn"},h("span",{},String(x.getDate())),ds===S.today?h("small",{class:"todaytag",style:"margin:0"},"σήμερα"):null));
+          if(inM){if(OFF[ds])cell.append(h("div",{class:"ol"},OFF[ds]));rs.filter(r=>r.d===ds).forEach(r=>cell.append(h("button",{class:"mchip"+(r.locked?" locked":"")+(r.replaced?" rep":""),style:"background:"+tc(r.teacher)+";color:"+fg(tc(r.teacher)),title:r.teacher+" · "+r.area+" · "+r.interval+" ("+r.start+"–"+r.end+")"+(r.replaced?" · αντικατάσταση":""),onclick:()=>openAssign(r.id)},r.teacher+(S.mode==="daily"?"":" · "+r.area))))}
+          g.append(cell)}}
+      box.append(g);if(SV.goToday)SV.goToday=false}
+    else if(SV.view==="list"){let last="";rs.forEach(r=>{if(r.d!==last){last=r.d;box.append(h("div",{class:"day","data-d":r.d},h("span",{class:r.d===S.today?"today":""},longDate(r.d)),r.d===S.today?h("small",{},"σήμερα"):null))}
       box.append(h("div",{class:"item card",style:"margin-bottom:6px;border-radius:12px;padding:10px 14px",onclick:()=>openAssign(r.id)},
         h("div",{style:"min-width:110px"},h("div",{class:"t"},r.interval),h("div",{class:"m"},r.start+"–"+r.end)),
-        h("div",{style:"min-width:110px"},h("span",{class:"chip acc"},r.area)),h("div",{class:"sp t"},r.teacher),
+        h("div",{style:"min-width:110px"},h("span",{class:"chip acc"},r.area)),h("div",{class:"sp t"},sw(r.teacher),r.teacher),
         stChip(r),r.replaced?h("span",{class:"chip warn"},"αντικατάσταση"):null))})}
-    else{const weeks={};rs.forEach(r=>{const d=parse(r.d);const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));(weeks[iso(mon)]??=[]).push(r)});
+    else{const weeks={},wk=ds=>{const d=parse(ds);const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));return iso(mon)};rs.forEach(r=>(weeks[wk(r.d)]??=[]).push(r));if(!SV.teacher)Object.keys(OFF).forEach(ds=>{if(parse(ds).getDay()%6)weeks[wk(ds)]??=[]});
       Object.keys(weeks).sort().forEach(m=>{const mon=parse(m);const fri=new Date(mon);fri.setDate(mon.getDate()+4);
         box.append(h("div",{class:"day","data-d":iso(fri)},"Εβδομάδα "+fmt(m).slice(0,5)+" – "+fmt(iso(fri)).slice(0,5)));
         const w=h("div",{class:"week"});for(let i=0;i<5;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const ds=iso(d);
-          const col=h("div",{class:"col"},h("h3",{class:ds===S.today?"today":""},DAYS[i]+" "+d.getDate()));
-          weeks[m].filter(r=>r.d===ds).forEach(r=>col.append(h("div",{class:"cell"+(r.locked?" locked":"")+(r.replaced?" rep":""),onclick:()=>openAssign(r.id)},h("b",{},r.teacher),h("small",{},r.area+(S.mode==="daily"?"":" · "+r.interval)))));
+          const col=h("div",{class:"col"+(ds===S.today?" istoday":"")+(OFF[ds]?" off":"")},h("h3",{class:ds===S.today?"today":""},DAYS[i]+" "+d.getDate(),ds===S.today?h("small",{class:"todaytag"},"σήμερα"):null));if(OFF[ds])col.append(h("div",{class:"offday"},OFF[ds]));
+          weeks[m].filter(r=>r.d===ds).forEach(r=>col.append(h("div",{class:"cell"+(r.locked?" locked":"")+(r.replaced?" rep":""),onclick:()=>openAssign(r.id)},h("b",{},sw(r.teacher),r.teacher),h("small",{},r.area+(S.mode==="daily"?"":" · "+r.interval)))));
           w.append(col)}box.append(w)})}
     if(SV.goToday){SV.goToday=false;const t=[...box.querySelectorAll(".day[data-d]")].find(x=>x.dataset.d>=S.today);
       if(t)setTimeout(()=>t.scrollIntoView({behavior:"smooth",block:"start"}),60);else toast("Δεν υπάρχουν άλλες εφημερίες αυτόν τον μήνα.")}
@@ -455,19 +507,19 @@ PAGE.teachers=async v=>{
   const search=h("input",{type:"search",placeholder:"Αναζήτηση…",oninput:e=>{filter=e.target.value.toLowerCase();draw()}});
   const segp=h("div",{class:"seg"},...[["all","Όλοι"],["in","Συμμετέχουν"],["out","Εκτός εφημεριών"]].map(([k,l])=>h("button",{class:pf===k?"on":"",onclick:e=>{pf=TPF=k;segp.querySelectorAll("button").forEach(b=>b.classList.remove("on"));e.currentTarget.classList.add("on");draw()}},l)));
   v.append(h("div",{class:"row",style:"margin-bottom:12px;flex-wrap:wrap"},search,segp,h("div",{class:"sp"}),
-    h("button",{class:"btn",onclick:()=>goSet("timetable")},"Εισαγωγή από ωρολόγιο"),h("button",{class:"btn",onclick:()=>goApp("csv")},"Εισαγωγή CSV"),
+    h("button",{class:"btn",onclick:()=>{ORO=true;goSet("timetable")}},"Εισαγωγή από ωρολόγιο"),h("button",{class:"btn",onclick:()=>goApp("csv")},"Εισαγωγή CSV"),
     h("button",{class:"btn pri",onclick:addTeacher},"+ Νέος εκπαιδευτικός")));
   const card=h("div",{class:"card",style:"padding:6px 10px"});v.append(card);
   function draw(){
     const rows=data.filter(t=>(!filter||t.name.toLowerCase().includes(filter))&&(pf==="all"||(pf==="in")===!!t.participates));
     const tb=h("tbody");rows.forEach(t=>tb.append(h("tr",{class:"clk",onclick:()=>editTeacher(t)},
-      h("td",{},h("b",{},t.name),(!t.active||!t.participates)?h("span",{class:"chip",style:"margin-left:8px"},!t.active?"ανενεργός/ή":"εκτός εφημεριών"):null,
+      h("td",{},h("b",{},sw(t.name),t.name),(!t.active||!t.participates)?h("span",{class:"chip",style:"margin-left:8px"},!t.active?"ανενεργός/ή":"εκτός εφημεριών"):null,
         (t.date_from||t.date_to)?h("span",{class:"chip acc",style:"margin-left:8px"},(t.date_from?"από "+fmt(t.date_from):"")+(t.date_from&&t.date_to?" ":"")+(t.date_to?"έως "+fmt(t.date_to):"")):null),
       h("td",{},h("span",{class:"dots"},t.days.map((on,i)=>h("span",{class:"dot "+(i===t.primary?"pri":t.alternates.includes(i)?"alt":on?"on":""),title:DAYS[i]},D1[i])))),
       h("td",{},(()=>{const o=[t.primary,...t.alternates].filter(i=>i>=0);return o.length?h("span",{class:"rank"},...o.map((i,k)=>h("span",{class:"rk"+(k?"":" first"),title:(k+1)+"η προτίμηση"},(k+1)+" "+DAYS[i].slice(0,3)))):"—"})()),
       h("td",{style:"text-align:center",onclick:e=>e.stopPropagation()},(()=>{const c=h("input",{type:"checkbox",title:"Συμμετέχει στις εφημερίες",onchange:e=>guard(async()=>{await api("/api/teacher/participates",{id:t.id,on:e.target.checked});t.participates=e.target.checked?1:0;toast(t.name+(t.participates?": συμμετέχει στις εφημερίες":": εκτός εφημεριών")+". Για να εφαρμοστεί στο πρόγραμμα, κάντε νέα παραγωγή.",6000);draw()})});c.checked=!!t.participates;return c})()),
       h("td",{style:"text-align:right"},t.count+" εφ. · "+t.minutes+"΄",t.credit?h("div",{class:"m",style:"color:var(--muted)",title:"Ημέρες χωρίς αναπλήρωση: λογαριάζεται ο μέσος όρος"},"+ "+t.credit+"΄ μ.ό."):null))));
-    card.replaceChildren(rows.length?h("table",{},h("thead",{},h("tr",{},["Όνομα","Ημέρες","Ημέρες εφημερίας (σειρά προτίμησης)","Εφημερίες","Φόρτος έτους"].map((x,i)=>h("th",{style:i===4?"text-align:right":i===3?"text-align:center":""},x)))),tb):h("div",{class:"empty"},"Δεν βρέθηκαν εκπαιδευτικοί."))}
+    card.replaceChildren(rows.length?h("table",{},h("thead",{},h("tr",{},["Όνομα","Ημέρες","Ημέρες εφημερίας (σειρά προτίμησης)","Εφημερίες","Φόρτος έτους"].map((x,i)=>h("th",{style:i===4?"text-align:right":i===3?"text-align:center":""},x)))),tb):(data.length?h("div",{class:"empty"},"Δεν βρέθηκαν εκπαιδευτικοί."):emptyCTA("👥","Δεν υπάρχουν ακόμη εκπαιδευτικοί","Φέρτε τους από το Ωρολόγιο Σχολείου (με τις ώρες τους) ή προσθέστε τους έναν-έναν.",h("button",{class:"btn pri",onclick:()=>{ORO=true;goSet("timetable")}},"📥 Εισαγωγή από το Ωρολόγιο"),h("button",{class:"btn",onclick:addTeacher},"👤 Νέος εκπαιδευτικός"))))}
   draw();
   const lg=h("p",{class:"m",style:"color:var(--muted);margin-top:10px"},"Υπόμνημα: ");
   lg.append(h("span",{class:"dot pri"},"Δ")," κύρια ",h("span",{class:"dot alt"},"Τ")," εναλλακτική ",h("span",{class:"dot on"},"Π")," διαθέσιμος/η ",h("span",{class:"dot"},"Π")," μη διαθέσιμος/η");v.append(lg);
@@ -614,7 +666,7 @@ TAB.csv=async v=>{
     h("div",{class:"row",style:"flex-wrap:wrap"},h("button",{class:"btn",onclick:()=>dl("teachers")},"👥 Εκπαιδευτικοί"),h("button",{class:"btn",onclick:()=>dl("exceptions")},"📆 Ειδικές ημέρες"),h("button",{class:"btn",onclick:()=>dl("schedule")},"📅 Πρόγραμμα"))))};
 TAB.app=async v=>{
   v.append(h("div",{class:"card",style:"margin-top:16px"},h("h2",{},"Εμφάνιση"),
-    h("div",{class:"row"},h("span",{class:"m",style:"color:var(--muted)"},"Θέμα:"),h("div",{class:"seg"},[["auto","Αυτόματο"],["light","Φωτεινό"],["dark","Σκούρο"]].map(([k,l])=>h("button",{class:themeNow()===k?"on":"",onclick:async()=>{await setTheme(k);route()}},l))))));
+    h("div",{class:"row"},h("span",{class:"m",style:"color:var(--muted)"},"Θέμα:"),h("div",{class:"seg"},[["auto","Αυτόματο"],["light","Φωτεινό"],["dark","Σκούρο"]].map(([k,l])=>h("button",{class:themeNow()===k?"on":"",onclick:async()=>{await setTheme(k);route()}},l))),h("span",{class:"m",style:"color:var(--muted);margin-left:14px"},"Γράμματα:"),h("div",{class:"seg"},[["normal","Κανονικά"],["large","Μεγάλα"]].map(([k,l])=>h("button",{class:SCALE===k?"on":"",onclick:async()=>{await setScale(k);route()}},l))))));
   const ust=h("span",{class:"m",style:"color:var(--muted)"},"");
   const ubtn=h("button",{class:"btn",onclick:()=>guard(async()=>{ust.textContent="Έλεγχος…";const r=await api("/api/update/check",{});
     if(r.status==="error")ust.textContent="Δεν ήταν δυνατός ο έλεγχος. Ελέγξτε τη σύνδεση στο Internet.";
@@ -725,7 +777,8 @@ TAB.timetable=async v=>{
     h("p",{class:"m",style:"color:var(--muted)"},"Αρχείο .roz του aSc: άνοιξέ το στο aSc και κάνε Αρχείο → Εξαγωγή → XML.")),box);
   function drawTT(){
     if(!TT){box.replaceChildren();return}
-    const O=TT.orologio?{days:false,primary:false,breaks:false,create:true}:{days:true,primary:true,breaks:TT.have_times,create:false},M={};
+    const first=!(TT.teachers||[]).length;   // πρώτη εισαγωγή: παίρνουμε και τις ημέρες/κύρια ημέρα
+    const O=TT.orologio?{days:first,primary:first,breaks:false,create:true}:{days:true,primary:true,breaks:TT.have_times,create:false},M={};
     TT.rows.forEach(r=>M[r.name]=r.teacher_id);const PT={};TT.rows.forEach(r=>PT[r.name]=r.participates!==false);
     const found=TT.rows.filter(r=>r.teacher_id).length,dn=["Δε","Τρ","Τε","Πε","Πα"];
     const ck=(k,l,dis)=>{const i=h("input",{type:"checkbox",disabled:!!dis,onchange:e=>O[k]=e.target.checked});i.checked=!!O[k]&&!dis;return h("label",{class:"row",style:"cursor:pointer"},i,l)};
@@ -738,7 +791,7 @@ TAB.timetable=async v=>{
       h("h2",{style:"margin-top:16px"},"Τι θα ενημερωθεί"),
       ck("days","Ημέρες παρουσίας (διαθέσιμες ημέρες = ημέρες που διδάσκει)"),ck("primary","Κύρια και εναλλακτικές ημέρες (πρώτα οι ημέρες με τις λιγότερες ώρες)"),
       ck("breaks",TT.orologio?"Χρήση του ωρολογίου στην παραγωγή: διαθεσιμότητα ανά διάλειμμα (διαθέσιμος μόνο όταν βρίσκεται στο σχολείο)":"Διαθεσιμότητα ανά διάλειμμα (διαθέσιμος όταν βρίσκεται στο σχολείο)",!TT.have_times),
-      TT.orologio?h("p",{class:"m",style:"color:var(--muted);margin:0 0 0 24px"},"Αρχικά είναι επιλεγμένη μόνο η δημιουργία όσων λείπουν· οι ημέρες, η κύρια ημέρα και η διαθεσιμότητα δεν αλλάζουν αν δεν τα επιλέξετε."):"",
+      TT.orologio&&!first?h("p",{class:"m",style:"color:var(--muted);margin:0 0 0 24px"},"Αρχικά είναι επιλεγμένη μόνο η δημιουργία όσων λείπουν· οι ημέρες, η κύρια ημέρα και η διαθεσιμότητα δεν αλλάζουν αν δεν τα επιλέξετε."):"",
       h("p",{class:"m",style:"color:var(--muted)"},"Στήλη «Συμμετέχει»: ξεκλικάρετε όσους δεν κάνουν εφημερίες (π.χ. από διάθεση). Για όσους υπάρχουν ήδη δείχνει την τωρινή ρύθμιση."),
       TT.have_times?"":h("p",{class:"m",style:"color:var(--muted);margin:0 0 0 24px"},"Δεν υπάρχουν ώρες ρολογιού στο αρχείο (στο Excel πρόσθεσε το φύλλο «Ώρες»)."),
       ck("create","Δημιουργία εκπαιδευτικών που δεν υπάρχουν στην εφαρμογή"),
@@ -748,7 +801,8 @@ TAB.timetable=async v=>{
         if(!confirm((only?"Θα δημιουργηθούν όσοι εκπαιδευτικοί του ωρολογίου δεν υπάρχουν· η διαθεσιμότητα δεν αλλάζει.":"Θα ενημερωθεί η διαθεσιμότητα για "+(O.create?TT.rows.length:n)+" εκπαιδευτικούς (οι υπάρχουσες τιμές θα αντικατασταθούν).")+"\nΠριν από την αλλαγή θα παρθεί αυτόματο αντίγραφο ασφαλείας.\n\nΝα συνεχιστεί;"))return;
         const r=await api("/api/timetable/apply",{...O,matches:M,participates:PT});TT=null;drawTT();
         toast("Ενημερώθηκαν "+r.updated+" εκπαιδευτικοί"+(r.created?" (νέοι: "+r.created+")":"")+(r.skipped.length?" · χωρίς αντιστοίχιση: "+r.skipped.length:"")+". Για να εφαρμοστεί στο πρόγραμμα, κάνε νέα παραγωγή.",9000)},e.currentTarget)},"Εφαρμογή"),
-        h("button",{class:"btn",onclick:()=>{TT=null;drawTT()}},"Άκυρο"))))}
+        h("button",{class:"btn",onclick:()=>{TT=null;drawTT()}},"Άκυρο"))));
+    setTimeout(()=>box.scrollIntoView({behavior:"smooth",block:"start"}),50)}
   drawTT()};
 /* ---------------- Βάρδιες ---------------- */
 TAB.shifts=async v=>{
@@ -907,7 +961,7 @@ function editInterval(i){
 TAB.days=async v=>{
   const [{exceptions,types},{intervals}]=await Promise.all([api("/api/exceptions"),api("/api/intervals")]);
   const sum=e=>{const z=Object.entries(e.config||{}).map(([k,c])=>k+" ×"+c.count);return z.length?z.join(", "):(e.type==="Χωρίς εφημερία"?"καμία εφημερία":"")};
-  v.append(h("div",{class:"row",style:"margin-bottom:12px"},h("p",{class:"m",style:"color:var(--muted);margin:0"},"Αργίες, εκδρομές, ημίωρα ή ημέρες με ειδικό πρόγραμμα. Ισχύουν για μία ημέρα ή για διάστημα."),h("div",{class:"sp"}),h("button",{class:"btn pri",onclick:()=>editExc(null,types,intervals)},"+ Νέα ειδική ημέρα")));
+  v.append(h("div",{class:"row",style:"margin-bottom:12px"},h("p",{class:"m",style:"color:var(--muted);margin:0"},"Αργίες, εκδρομές, ημίωρα ή ημέρες με ειδικό πρόγραμμα. Ισχύουν για μία ημέρα ή για διάστημα."),h("div",{class:"sp"}),h("button",{class:"btn",title:"28η Οκτωβρίου, Χριστούγεννα, Καθαρά Δευτέρα, 25η Μαρτίου, Πάσχα, Πρωτομαγιά, Αγίου Πνεύματος (ΠΔ 79/2017). Όσες υπάρχουν ήδη δεν αλλάζουν.",onclick:async()=>{const r=await api("/api/exceptions_holidays",{});toast(r.added.length?("Προστέθηκαν "+r.added.length+" αργίες"+(r.skipped.length?" · "+r.skipped.length+" υπήρχαν ήδη":"")+". Ο Πολιούχος προστίθεται χειροκίνητα. Αν υπάρχει ήδη πρόγραμμα, κάντε Παραγωγή «από σήμερα» για να φύγουν οι εφημερίες αυτών των ημερών."):"Όλες οι αργίες υπάρχουν ήδη.",9000);route()}},"📅 Προσθήκη αργιών έτους"),h("button",{class:"btn pri",onclick:()=>editExc(null,types,intervals)},"+ Νέα ειδική ημέρα")));
   v.append(h("div",{class:"card",style:"padding:6px 10px"},simpleTable(["Ημερομηνία","Περιγραφή","Τύπος","Εφημερία"],exceptions.map(e=>({o:e,cells:[e.from===e.to?fmt(e.from):fmt(e.from)+" – "+fmt(e.to),h("b",{},e.label),h("span",{class:"chip"},e.type),sum(e)]})),e=>editExc(e,types,intervals),"Δεν υπάρχουν ειδικές ημέρες.")))};
 function editExc(e,types,intervals){
   const st={id:e?.id,type:e?.type||"Χωρίς εφημερία",range:!!(e&&e.from!==e.to),cfg:JSON.parse(JSON.stringify(e?.config||{}))};
@@ -928,8 +982,10 @@ function editExc(e,types,intervals){
   foot.push(h("div",{class:"sp"}),h("button",{class:"btn",onclick:closeDrawer},"Άκυρο"),saveBtn(async()=>{await api("/api/exception/save",{id:st.id,from:from.value,to:st.range?to.value:from.value,label:label.value,type:st.type,config:st.cfg});closeDrawer();toast("Αποθηκεύτηκε");route()}));
   openDrawer(e?e.label:"Νέα ειδική ημέρα","",body,foot)}
 /* Το θέμα αποθηκεύεται στη βάση της εφαρμογής (όχι στον browser), γιατί η θύρα αλλάζει σε κάθε εκκίνηση. */
-let THEME="auto";
+let THEME="light";applyTheme();
 function themeNow(){return THEME}
+let SCALE="normal";function applyScale(s){SCALE=s==="large"?"large":"normal";document.documentElement.classList.toggle("large",SCALE==="large")}
+async function setScale(s){applyScale(s);try{await api("/api/setting",{key:"ui_scale",value:SCALE});if(S)S.scale=SCALE}catch(e){}renderMenubar()}
 async function setTheme(k){THEME=k;applyTheme();try{await api("/api/setting",{key:"ui_theme",value:k})}catch(e){}}
 function applyTheme(){const k=THEME;if(k==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",k)}
 setInterval(()=>{fetch("/api/ping",{method:"POST",headers:{"X-Token":TOKEN}}).catch(()=>{})},4000);

@@ -38,6 +38,9 @@ jobs:
       - name: Έλεγχος αρχιτεκτονικής Python
         run: python -c "import struct;print(struct.calcsize('P')*8, 'bit')"
 
+      - name: Έλεγχοι (αργίες, δικαιοσύνη κατανομής)
+        run: python -X utf8 -m unittest discover -s tests -v
+
       - name: Install PyInstaller
         run: python -m pip install --upgrade pyinstaller
 
