@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 import os
@@ -27,10 +28,12 @@ from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
 try:
-    from webui_assets import INDEX_HTML
-except Exception:  # ανάπτυξη: διαβάζει το webui/index.html δίπλα στο αρχείο
+    from webui_assets import INDEX_HTML, FONTS as _FONTS
+    FONTS = {k: base64.b64decode(v) for k, v in _FONTS.items()}
+except Exception:  # ανάπτυξη: διαβάζει το webui/index.html και τις γραμματοσειρές δίπλα στο αρχείο
     _p = Path(__file__).resolve().parent / "webui" / "index.html"
     INDEX_HTML = _p.read_text(encoding="utf-8") if _p.exists() else "<h1>Λείπει το webui/index.html</h1>"
+    FONTS = {f.name.lower(): f.read_bytes() for f in (Path(__file__).resolve().parent / "webui" / "fonts").glob("*.ttf")}
 
 DAYS_GR = ["Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή"]
 
@@ -141,6 +144,8 @@ class WebUI:
                         return self._send(403, "Άκυρος σύνδεσμος. Άνοιξε τη νέα διεπαφή από την εφαρμογή.".encode("utf-8"), "text/plain; charset=utf-8")
                     html = INDEX_HTML.replace("__TOKEN__", outer.token)
                     return self._send(200, html.encode("utf-8"), "text/html; charset=utf-8")
+                if method == "GET" and u.path.startswith("/fonts/") and u.path[7:] in FONTS:   # γραμματοσειρές της σουίτας (OFL)
+                    return self._send(200, FONTS[u.path[7:]], "font/ttf")
                 if not self._token_ok(qs):
                     return self._json(403, {"error": "forbidden"})
                 body: Dict[str, Any] = {}

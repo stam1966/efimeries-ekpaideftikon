@@ -142,6 +142,7 @@ class Assets(unittest.TestCase):
         import webui_assets
         html = (ROOT / "webui" / "index.html").read_text(encoding="utf-8")
         self.assertEqual(webui_assets.INDEX_HTML, html, "Τρέξτε: python tools/make_assets.py")
+        self.assertEqual(sorted(webui_assets.FONTS), ["literata.ttf", "manrope.ttf"])
 
 
 if __name__ == "__main__":

@@ -227,6 +227,31 @@ html.large .app{zoom:1.15;height:calc(100vh / 1.15);width:calc(100vw / 1.15)}htm
 .ribbon .rb i{color:var(--accent)}
 .htile i{background:var(--accent-soft);color:var(--accent)}.htile.main i{background:var(--side);color:var(--pencil)}
 .nav a .n .ic{width:13px;height:13px;vertical-align:0}
+/* ---- Εμφάνιση σουίτας 0.77: πετρόλ #2F6F73 και χρυσό #D4A017, Literata (τίτλοι) και Manrope (κείμενο), ίδια με Γραμματεία και Ωρολόγιο ---- */
+@font-face{font-family:"Manrope";src:url(/fonts/manrope.ttf) format("truetype");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Literata";src:url(/fonts/literata.ttf) format("truetype");font-weight:200 900;font-display:swap}
+:root{--bg:#F4F6F5;--panel:#fff;--panel2:#F2F6F5;--line:#D9E0DE;--text:#1E2A2B;--muted:#566667;--accent:#2F6F73;--accent-d:#245B5F;--accent-soft:#E4EFEE;
+ --ok:#2E7D5B;--ok-soft:#E2F2EA;--warn:#8A6100;--warn-soft:#FBF1D4;--bad:#B4442C;--bad-soft:#FBEAE5;--side:#163D40;--pencil:#D4A017;--on-accent:#fff;--r:14px;
+ --shadow:0 1px 2px rgba(22,61,64,.06),0 6px 20px -12px rgba(22,61,64,.25);--serif:"Literata",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0E1819;--panel:#152324;--panel2:#1A2B2C;--line:#27393A;--text:#E4ECEB;--muted:#9EB0B0;
+ --accent:#7CC7CA;--accent-d:#9FD3D5;--accent-soft:#1B3335;--ok:#73CDA0;--ok-soft:#14302A;--warn:#E2B43A;--warn-soft:#2B2410;--bad:#F0907C;--bad-soft:#3A1A14;--side:#0A1314;--pencil:#E2B43A;--on-accent:#0E1819;--shadow:none}}
+:root[data-theme=dark]{--bg:#0E1819;--panel:#152324;--panel2:#1A2B2C;--line:#27393A;--text:#E4ECEB;--muted:#9EB0B0;
+ --accent:#7CC7CA;--accent-d:#9FD3D5;--accent-soft:#1B3335;--ok:#73CDA0;--ok-soft:#14302A;--warn:#E2B43A;--warn-soft:#2B2410;--bad:#F0907C;--bad-soft:#3A1A14;--side:#0A1314;--pencil:#E2B43A;--on-accent:#0E1819;--shadow:none}
+body{font-family:"Manrope","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,.board h2,.card>h2,.htile b{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
+h1{font-size:27px}.board h2{font-size:19px}.card>h2{font-size:17px}.htile b{font-size:16px}
+.side .foot,.brand span{color:#A9C4C5}.nav .grp{color:#9FBABB}.nav a .n{border-color:#7FA9AB}
+.nav a.on{background:rgba(255,255,255,.12)}
+.btn{font-weight:600;border-radius:9px}.btn:hover{border-color:var(--accent)}.btn.pri:hover{border-color:var(--accent-d)}
+input,select,textarea{border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 25%,transparent);outline-offset:0}
+.htile.main{background:var(--accent);border-color:var(--accent);color:#fff}.htile.main span{color:#D6E7E7}.htile.main i{background:rgba(255,255,255,.14);color:var(--pencil)}
+:root[data-theme=dark] .htile.main{background:#1F4F52;border-color:#2F7A7E}
+.menubar>button.ron{box-shadow:inset 0 -2px 0 var(--pencil)}.ribbon .rb.on{box-shadow:inset 0 -2px 0 var(--pencil)}
+:root[data-theme=dark] .board{background:#10292B}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .htile.main{background:#1F4F52;border-color:#2F7A7E}}
+/* μεγάλα γράμματα: πιο πυκνή γραμμή εργαλείων, για να χωρά ολόκληρη */
+html.large .ribbon{gap:0;padding:3px 6px}html.large .ribbon .rb{min-width:50px;padding:4px 4px 3px;letter-spacing:-.01em}html.large .ribbon .rsep{margin:4px 2px}
 </style>
 </head>
 <body>
