@@ -313,10 +313,12 @@ const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const fmt=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"";
 const DAYS7=["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"];
 const longDate=s=>{const d=parse(s);return DAYS7[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]};
+function lost(){if(document.getElementById("lost"))return;const d=document.createElement("div");d.id="lost";d.setAttribute("role","alert");d.style.cssText="position:fixed;inset:0;z-index:999;background:rgba(14,24,25,.72);display:grid;place-items:center;padding:20px";
+  d.innerHTML='<div style="background:var(--panel,#fff);color:var(--text,#1E2A2B);max-width:460px;border-radius:14px;padding:24px 26px;box-shadow:0 20px 50px rgba(0,0,0,.35)"><h2 style="margin:0 0 8px">Η εφαρμογή έκλεισε</h2><p style="margin:0">Η σύνδεση με τις Εφημερίες χάθηκε. Τα στοιχεία σας είναι αποθηκευμένα. Κλείστε αυτό το παράθυρο και ανοίξτε τις Εφημερίες ξανά από το εικονίδιο.</p></div>';document.body.appendChild(d)}
 async function api(path,body,method){
   const opt={method:method||(body?"POST":"GET"),headers:{"X-Token":TOKEN}};
   if(body){opt.body=JSON.stringify(body);opt.headers["Content-Type"]="application/json"}
-  let r;try{r=await fetch(path,opt)}catch(e){throw new Error("Η εφαρμογή δεν ανταποκρίνεται. Ελέγξτε ότι εκτελείται.")}
+  let r;try{r=await fetch(path,opt)}catch(e){try{await fetch("/api/ping",{method:"POST",headers:{"X-Token":TOKEN}})}catch(e2){lost()}throw new Error("Η εφαρμογή δεν ανταποκρίνεται. Ελέγξτε ότι εκτελείται.")}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("Σφάλμα "+r.status));return j}
 const q=o=>Object.entries(o).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
 function toast(msg,ms=4200){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=h("div",{class:"toast",role:"status"},msg);document.body.append(t);setTimeout(()=>t.remove(),ms)}
@@ -1077,7 +1079,7 @@ let SCALE="normal";function applyScale(s){SCALE=s==="large"?"large":"normal";doc
 async function setScale(s){applyScale(s);try{await api("/api/setting",{key:"ui_scale",value:SCALE});if(S)S.scale=SCALE}catch(e){}renderMenubar()}
 async function setTheme(k){THEME=k;applyTheme();try{await api("/api/setting",{key:"ui_theme",value:k})}catch(e){}}
 function applyTheme(){const k=THEME;if(k==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",k)}
-setInterval(()=>{fetch("/api/ping",{method:"POST",headers:{"X-Token":TOKEN}}).catch(()=>{})},4000);
+setInterval(()=>{fetch("/api/ping",{method:"POST",headers:{"X-Token":TOKEN}}).catch(()=>lost())},4000);
 fetch("/api/ping",{method:"POST",headers:{"X-Token":TOKEN}}).catch(()=>{});
 addEventListener("pagehide",()=>{try{navigator.sendBeacon("/api/bye?t="+TOKEN)}catch(e){}});
 route();

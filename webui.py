@@ -268,8 +268,9 @@ class WebUI:
                 self._quit = True     # κανένα παράθυρο για 10 λεπτά: κλείσιμο
                 self.app._on_close()
                 return
-            elif self.last_ping and (now - self.last_ping > 180 or (self.bye_at > self.last_ping and now - self.bye_at > 8)):
-                # 180΄΄: ο Edge περιορίζει τα χρονόμετρα σε κρυμμένο παράθυρο· το «αντίο» (pagehide) κλείνει πιο γρήγορα
+            elif self.last_ping and (now - self.last_ping > 12 * 3600 or (self.bye_at > self.last_ping and now - self.bye_at > 8)):
+                # Το «αντίο» (pagehide) κλείνει την εφαρμογή. Ο Edge «παγώνει» ένα ελαχιστοποιημένο ή κρυμμένο παράθυρο
+                # και σταματούν τα μηνύματά του: αυτό δεν είναι κλείσιμο (έως 0.77.0 έκλεινε μετά από 3 λεπτά → «Failed to fetch»).
                 self._quit = True
                 self.app._on_close()
                 return
